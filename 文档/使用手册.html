@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agent Team 使用手册 · v0.7.3</title>
+<style>
+  :root {
+    --bg: #151412;
+    --sidebar: #1b1a17;
+    --panel: #1d1c19;
+    --panel-2: #242320;
+    --line: #2e2c28;
+    --line-2: #3b3933;
+    --ink: #e9e6df;
+    --ink-2: #b6b1a7;
+    --ink-3: #8b857a;
+    --accent: #c96442;
+    --accent-2: #e0876a;
+    --accent-soft: rgba(201, 100, 66, 0.13);
+    --ok: #6aa47a;
+    --ok-soft: rgba(106, 164, 122, 0.12);
+    --warn: #c9a227;
+    --warn-soft: rgba(201, 162, 39, 0.12);
+    --danger: #cf6679;
+    --danger-soft: rgba(207, 102, 121, 0.12);
+    --code: #211f1c;
+    --shadow: 0 12px 34px rgba(0, 0, 0, 0.38);
+    --radius: 10px;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+    --sans: "Inter", -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  html[data-theme="light"] {
+    --bg: #f7f5f1;
+    --sidebar: #f0ede7;
+    --panel: #ffffff;
+    --panel-2: #f2efe9;
+    --line: #e5e1d8;
+    --line-2: #d4cfc4;
+    --ink: #211e19;
+    --ink-2: #57524a;
+    --ink-3: #8b857b;
+    --accent: #b5522f;
+    --accent-2: #c96442;
+    --accent-soft: rgba(181, 82, 47, 0.09);
+    --ok: #3d7a4c;
+    --ok-soft: rgba(61, 122, 76, 0.1);
+    --warn: #86691a;
+    --warn-soft: rgba(134, 105, 26, 0.1);
+    --danger: #a63d4d;
+    --danger-soft: rgba(166, 61, 77, 0.09);
+    --code: #f1ede5;
+    --shadow: 0 12px 34px rgba(70, 58, 44, 0.09);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+
+  /* ------------------------------------------------ 侧栏 */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 282px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--line);
+    padding: 22px 18px 20px;
+    overflow-y: auto;
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 4px 4px; }
+  .brand-mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 15px; letter-spacing: -0.03em;
+  }
+  .brand-name { font-size: 14px; font-weight: 650; letter-spacing: -0.01em; }
+  .brand-sub { font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.02em; }
+  .doc-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin: 14px 4px 6px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 10.5px; color: var(--ink-3);
+  }
+  .doc-badge i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); display: inline-block; }
+
+  .search {
+    display: flex; align-items: center; gap: 7px;
+    margin: 10px 2px 16px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: 7px;
+    padding: 6px 9px;
+  }
+  .search svg { flex: none; color: var(--ink-3); }
+  .search input {
+    width: 100%; border: 0; outline: 0; background: transparent;
+    color: var(--ink); font-family: var(--sans); font-size: 12px;
+  }
+  .search input::placeholder { color: var(--ink-3); }
+
+  .toc-group { margin: 14px 0 4px; }
+  .toc-title {
+    padding: 0 8px 5px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+    color: var(--ink-3); text-transform: uppercase;
+  }
+  .toc a {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 5px 9px;
+    border-left: 2px solid transparent;
+    border-radius: 0 6px 6px 0;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.5;
+    transition: background 0.12s, color 0.12s;
+  }
+  .toc a:hover { background: var(--panel); color: var(--ink); text-decoration: none; }
+  .toc a.active { background: var(--accent-soft); border-left-color: var(--accent); color: var(--ink); }
+  .toc a .no { color: var(--ink-3); font-size: 10px; font-variant-numeric: tabular-nums; min-width: 15px; }
+  .toc a.hidden { display: none; }
+
+  .sidebar-foot {
+    margin-top: 22px; padding: 14px 8px 0;
+    border-top: 1px solid var(--line);
+    font-size: 10.5px; color: var(--ink-3); line-height: 1.7;
+  }
+
+  /* ------------------------------------------------ 正文 */
+  .main { flex: 1; min-width: 0; margin-left: 282px; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 46px 54px 90px; }
+
+  .hero {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background:
+      radial-gradient(900px 380px at 12% -10%, var(--accent-soft), transparent 60%),
+      linear-gradient(180deg, var(--panel), var(--bg));
+    padding: 34px 34px 28px;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute; right: -90px; top: -90px;
+    width: 260px; height: 260px; border-radius: 50%;
+    border: 1px solid var(--line-2);
+    opacity: 0.45;
+  }
+  .hero .eyebrow {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 10.5px; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--accent-2); font-weight: 600;
+  }
+  .hero h1 {
+    margin: 10px 0 6px;
+    font-size: 38px; line-height: 1.15; letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+  .hero h1 span { color: var(--ink-3); font-weight: 400; }
+  .hero p.lead {
+    margin: 8px 0 0; max-width: 620px;
+    color: var(--ink-2); font-size: 14px; line-height: 1.8;
+  }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
+  .chip {
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px; color: var(--ink-2);
+    background: color-mix(in srgb, var(--panel) 70%, transparent);
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--line-2);
+    background: var(--panel);
+    color: var(--ink);
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-family: var(--sans); font-size: 12px;
+    cursor: pointer;
+    transition: background 0.12s, transform 0.06s;
+  }
+  .btn:hover { background: var(--panel-2); }
+  .btn:active { transform: scale(0.98); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-2); }
+
+  .quick {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin: 18px 0 6px;
+  }
+  .quick-card {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+  }
+  .quick-card .k { font-size: 10.5px; color: var(--ink-3); letter-spacing: 0.08em; text-transform: uppercase; }
+  .quick-card .v { margin-top: 3px; font-size: 13px; color: var(--ink); font-weight: 550; }
+  .quick-card .d { margin-top: 2px; font-size: 11.5px; color: var(--ink-3); line-height: 1.6; }
+
+  section { scroll-margin-top: 26px; padding-top: 42px; }
+  h2 {
+    display: flex; align-items: baseline; gap: 12px;
+    margin: 0 0 14px;
+    font-size: 24px; line-height: 1.3; letter-spacing: -0.025em; font-weight: 680;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  h2 .num {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.06em;
+    color: var(--accent-2);
+    font-variant-numeric: tabular-nums;
+  }
+  h3 {
+    margin: 26px 0 8px;
+    font-size: 16px; letter-spacing: -0.01em; font-weight: 620;
+  }
+  h4 { margin: 18px 0 6px; font-size: 13.5px; font-weight: 620; color: var(--ink); }
+  p { margin: 9px 0; color: var(--ink-2); }
+  p strong, li strong { color: var(--ink); font-weight: 600; }
+  ul, ol { margin: 8px 0; padding-left: 22px; color: var(--ink-2); }
+  li { margin: 4px 0; }
+  li::marker { color: var(--ink-3); }
+
+  .note, .warn, .danger, .ok {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    background: var(--panel);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 14px 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .note b, .warn b, .danger b, .ok b { color: var(--ink); }
+  .warn { border-left-color: var(--warn); background: var(--warn-soft); }
+  .danger { border-left-color: var(--danger); background: var(--danger-soft); }
+  .ok { border-left-color: var(--ok); background: var(--ok-soft); }
+  .note .tag, .warn .tag, .danger .tag, .ok .tag {
+    display: inline-block; margin-right: 7px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--accent-2); text-transform: uppercase;
+  }
+  .warn .tag { color: var(--warn); }
+  .danger .tag { color: var(--danger); }
+  .ok .tag { color: var(--ok); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 16px;
+    font-size: 12.5px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--panel-2); color: var(--ink); font-weight: 600; font-size: 11.5px; letter-spacing: 0.02em; }
+  tr:last-child td { border-bottom: 0; }
+  td { color: var(--ink-2); }
+  td strong { color: var(--ink); }
+  code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--code);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: var(--ink);
+  }
+  pre {
+    position: relative;
+    margin: 12px 0;
+    background: var(--code);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    overflow-x: auto;
+  }
+  pre code { background: none; border: 0; padding: 0; font-size: 12px; line-height: 1.7; color: var(--ink-2); }
+  .copy {
+    position: absolute; top: 7px; right: 7px;
+    border: 1px solid var(--line-2);
+    background: var(--panel);
+    color: var(--ink-3);
+    border-radius: 5px;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    cursor: pointer;
+    opacity: 0; transition: opacity 0.12s;
+  }
+  pre:hover .copy, .copy:focus { opacity: 1; }
+  .copy:hover { color: var(--ink); }
+  kbd {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.4;
+    border: 1px solid var(--line-2);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--ink-2);
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+  .kbd-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .steps { counter-reset: step; margin: 12px 0 6px; padding: 0; list-style: none; }
+  .steps li {
+    position: relative;
+    margin: 0 0 10px;
+    padding: 0 0 0 34px;
+    color: var(--ink-2);
+    font-size: 13.5px;
+  }
+  .steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute; left: 0; top: 1px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--line-2);
+    background: var(--panel);
+    color: var(--accent-2);
+    font-size: 11px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .card {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .card h4 { margin-top: 0; }
+  .card p, .card li { font-size: 12.5px; }
+  .muted { color: var(--ink-3); font-size: 12px; }
+  .divider { height: 1px; background: var(--line); margin: 26px 0 0; }
+  .anchor-h { position: relative; }
+  .anchor-h a { position: absolute; left: -18px; opacity: 0; color: var(--ink-3); font-size: 14px; }
+  .anchor-h:hover a { opacity: 1; text-decoration: none; }
+
+  footer.end {
+    margin-top: 42px; padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-3); font-size: 11.5px;
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    justify-content: space-between;
+  }
+
+  .to-top {
+    position: fixed; right: 22px; bottom: 22px;
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--line-2);
+    background: var(--panel); color: var(--ink-2);
+    display: none; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 30; box-shadow: var(--shadow);
+  }
+  .to-top.show { display: flex; }
+  .to-top:hover { color: var(--ink); background: var(--panel-2); }
+
+  @media (max-width: 1000px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .wrap { padding: 28px 22px 80px; }
+    .quick { grid-template-columns: 1fr; }
+    .cols { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 30px; }
+  }
+  @media print {
+    html[data-theme="dark"] { --bg: #fff; --panel: #fff; --panel-2: #f4f2ee; --line: #ddd8cf; --line-2: #c9c3b8; --ink: #1d1a15; --ink-2: #44403a; --ink-3: #777168; --accent: #a34a2a; --accent-2: #a34a2a; --code: #f5f2ec; --shadow: none; }
+    .sidebar, .to-top, .copy, .hero-actions { display: none !important; }
+    .main { margin-left: 0; }
+    .wrap { max-width: none; padding: 0; }
+    .hero { border: 0; padding: 0 0 12px; background: none; }
+    body { font-size: 11pt; }
+    section { padding-top: 20px; page-break-inside: avoid; }
+    h2 { page-break-after: avoid; }
+    pre, table, .note, .warn, .danger, .ok, .card { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div>
+        <div class="brand-name">Agent Team</div>
+        <div class="brand-sub">多智能体数字员工工作台</div>
+      </div>
+    </div>
+    <div class="doc-badge"><i></i> 使用手册 · v0.7.3</div>
+
+    <div class="search">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="tocSearch" type="search" placeholder="搜索目录…" autocomplete="off" />
+    </div>
+
+    <nav class="toc" id="toc">
+      <div class="toc-group">
+        <div class="toc-title">开始</div>
+        <a href="#quickstart"><span class="no">01</span>快速开始</a>
+        <a href="#interface"><span class="no">02</span>界面总览</a>
+        <a href="#chat"><span class="no">03</span>第一次对话</a>
+      </div>
+      <div class="toc-group">
+        <div class="toc-title">日常使用</div>
+        <a href="#models"><span class="no">04</span>模型与 API Key</a>
+        <a href="#sessions"><span class="no">05</span>会话、项目与快捷键</a>
+        <a href="#activity"><span class="no">06</span>执行详情</a>
+        <a href="#skills"><span class="no">07</span>技能与技能市场</a>
+        <a href="#forum"><span class="no">08</span>聊天室</a>
+        <a href="#voice"><span class="no">09</span>语音输入</a>
+        <a href="#schedule"><span class="no">10</span>定时任务</a>
+      </div>
+      <div class="toc-group">
+        <div class="toc-title">配置与安全</div>
+        <a href="#settings"><span class="no">11</span>设置中心</a>
+        <a href="#security"><span class="no">12</span>安全与权限</a>
+      </div>
+      <div class="toc-group">
+        <div class="toc-title">进阶</div>
+        <a href="#capabilities"><span class="no">13</span>都能做什么</a>
+        <a href="#data"><span class="no">14</span>数据、备份与卸载</a>
+        <a href="#faq"><span class="no">15</span>常见问题</a>
+        <a href="#commands"><span class="no">16</span>命令、自检与日志</a>
+        <a href="#more"><span class="no">17</span>更多文档与许可</a>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      适用于 v0.7.3 新界面<br />
+      更新日期 2026-12-04<br />
+      Windows 10 / 11 · 本机运行
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+
+      <div class="hero">
+        <div class="eyebrow">Agent Team · 使用手册</div>
+        <h1>把电脑交给一个<br /><span>会干活、也守规矩的 AI 同事</span></h1>
+        <p class="lead">
+          这是一份面向使用者的完整说明：怎么启动、怎么对话、怎么选模型、怎么让它动手、
+          怎么管权限，以及技能市场、聊天室、执行详情、语音输入这些功能的用法。
+          不需要懂命令行，照着做就能跑起来。
+        </p>
+        <div class="meta-row">
+          <span class="chip">版本 0.7.3</span>
+          <span class="chip">Windows 10 / 11</span>
+          <span class="chip">本地运行 · 数据不出本机</span>
+          <span class="chip">2026-12-04</span>
+        </div>
+        <div class="hero-actions">
+          <button class="btn primary" onclick="window.print()">打印 / 导出 PDF</button>
+          <button class="btn" id="themeBtn" onclick="toggleTheme()">切换浅色</button>
+          <a class="btn" href="#quickstart">直接开始</a>
+        </div>
+      </div>
+
+      <div class="quick">
+        <div class="quick-card">
+          <div class="k">最快上手</div>
+          <div class="v">双击桌面图标</div>
+          <div class="d">主窗口自动打开；第一次运行会自动准备环境。</div>
+        </div>
+        <div class="quick-card">
+          <div class="k">先配一个模型</div>
+          <div class="v">设置 → 模型与 API Key</div>
+          <div class="d">填一家供应商的 Key；商汤公测期可免费使用。</div>
+        </div>
+        <div class="quick-card">
+          <div class="k">出问题看哪里</div>
+          <div class="v">日志与常见问题</div>
+          <div class="d">日志在数据目录的「日志」文件夹，第 15 节有排查表。</div>
+        </div>
+      </div>
+
+      <!-- ================================================= 01 -->
+      <section id="quickstart">
+        <h2 class="anchor-h"><a href="#quickstart">#</a><span class="num">01</span>快速开始</h2>
+
+        <h3>启动</h3>
+        <p>
+          双击桌面上的 <strong>Agent Team</strong> 图标，或者从开始菜单搜索 Agent Team。
+          程序会先确认后台服务是否已在运行，再打开主窗口。窗口是内嵌 WebView2 的原生窗口，
+          不是浏览器标签页。
+        </p>
+        <ul>
+          <li><strong>再次双击图标</strong>：把已经打开的窗口切到前台，不会重复启动。</li>
+          <li><strong>关掉主窗口</strong>：默认只是隐藏到系统托盘，后台服务继续运行，下次打开更快。</li>
+          <li><strong>真正退出</strong>：在托盘图标上点右键，选「退出 Agent Team」；或托盘菜单打开窗口后退出。</li>
+          <li><strong>浏览器访问</strong>：打开 <code>http://127.0.0.1:8848</code> 也能使用完整界面。端口可在 <code>配置/配置.yaml</code> 的 <code>web.port</code> 修改。</li>
+        </ul>
+
+        <div class="note">
+          <span class="tag">提示</span>
+          需要看启动日志时，从终端运行 <code>.venv\Scripts\python 启动.py</code>；
+          直接双击 <code>启动.py</code> 会自动隐藏控制台，日志仍写入数据目录的「日志」文件夹。
+        </div>
+
+        <h3>第一次运行</h3>
+        <ol class="steps">
+          <li>如果本机还没有运行环境，程序会自动创建 <code>.venv</code> 并安装依赖，通常需要一到两分钟。</li>
+          <li>主窗口打开后，先在 <strong>设置 → 模型与 API Key</strong> 里配置一家模型供应商。没有 Key 也能启动，但只能使用离线规则和本地办公引擎，无法进行自然语言对话。</li>
+          <li>回到对话页，直接在输入框里说任务。例如「看看桌面上有什么」「把这个销售表按地区汇总」「电脑状态」。</li>
+          <li>需要动手的操作会先向你确认；确认后才执行。结果会回到对话里，复杂任务可以在「执行详情」里看过程。</li>
+        </ol>
+
+        <h3>数据放在哪</h3>
+        <table>
+          <thead><tr><th style="width:34%">内容</th><th>本机位置</th></tr></thead>
+          <tbody>
+            <tr><td>数据根目录</td><td><code>D:\AgentTeamData</code>（可在配置里改，见第 14 节）</td></tr>
+            <tr><td>配置文件</td><td><code>配置\配置.yaml</code></td></tr>
+            <tr><td>技能目录</td><td><code>技能\</code>（每个子文件夹是一个技能）</td></tr>
+            <tr><td>运行日志</td><td><code>D:\AgentTeamData\日志</code></td></tr>
+            <tr><td>本手册</td><td><code>文档\使用手册.html</code> / <code>文档\使用手册.docx</code></td></tr>
+          </tbody>
+        </table>
+        <p class="muted">
+          项目默认不把数据放进 C 盘。数据目录所在磁盘剩余空间不足 5GB 时，程序会自动换到空间最大的磁盘，
+          并在启动日志里说明。
+        </p>
+      </section>
+
+      <!-- ================================================= 02 -->
+      <section id="interface">
+        <h2 class="anchor-h"><a href="#interface">#</a><span class="num">02</span>界面总览</h2>
+
+        <p>整个界面分成四块：左侧边栏、顶部标题栏、中间主区域、右侧执行详情面板。</p>
+
+        <div class="cols">
+          <div class="card">
+            <h4>左侧边栏</h4>
+            <p>所有会话和项目的入口。从上到下依次是：收起按钮、搜索、新建对话、自动化（定时任务）、工作区（项目）、最近任务（会话列表），底部是聊天室、技能市场、连接状态和设置。</p>
+            <p>侧边栏可以整体收起，只留一条 44px 宽的图标栏，适合小屏幕。</p>
+          </div>
+          <div class="card">
+            <h4>顶部标题栏</h4>
+            <p>左侧是 Agent Team 标识和视图切换菜单（对话 / 聊天室 / 技能市场 / 设置），右侧依次是执行详情、文档、GitHub 仓库、外观设置。</p>
+          </div>
+          <div class="card">
+            <h4>主区域</h4>
+            <p>对话、聊天室、技能市场、设置都在这里切换。对话页顶部是消息流，底部是输入框；输入框上方有模型选择、权限档位、语音和发送按钮。</p>
+          </div>
+          <div class="card">
+            <h4>执行详情</h4>
+            <p>点顶栏「执行详情」或按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> 打开。显示本轮派了哪些子智能体、起了哪些进程、写了哪些文件、查了哪些网页、引用了哪些来源。</p>
+          </div>
+        </div>
+
+        <h3>侧边栏的三个区块</h3>
+        <ul>
+          <li><strong>自动化</strong>：列出定时任务，最多显示 5 条。点任务名可以查看执行时间与下次运行时间；点「开 / 关」暂停或启用；点「新建定时任务」会自动在输入框里填好一句话。</li>
+          <li><strong>工作区</strong>：项目列表。点项目会过滤出该项目下的会话；右键项目可以「在此项目新建会话」「打开此项目」「重命名项目」。</li>
+          <li><strong>最近任务</strong>：当前项目下的会话列表。每行显示标题、消息数和更新时间。置顶的会话排在最前面。</li>
+        </ul>
+
+        <div class="note">
+          <span class="tag">提示</span>
+          左右两栏都可以完全收起。侧边栏用 <kbd>Ctrl</kbd> + <kbd>B</kbd> 切换；执行详情面板再按一次 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd> 关闭。
+        </div>
+      </section>
+
+      <!-- ================================================= 03 -->
+      <section id="chat">
+        <h2 class="anchor-h"><a href="#chat">#</a><span class="num">03</span>第一次对话</h2>
+
+        <h3>发一条消息</h3>
+        <ol class="steps">
+          <li>点侧边栏的「新建对话」，或按 <kbd>Ctrl</kbd> + <kbd>N</kbd>。</li>
+          <li>在底部输入框里直接说要做的事。按 <kbd>Enter</kbd> 发送，<kbd>Shift</kbd> + <kbd>Enter</kbd> 换行。</li>
+          <li>它开始处理后，发送按钮会变成方块「停止」按钮，随时可以中断。</li>
+          <li>需要你确认的操作会以确认卡片的形式出现在回复里，点「确认执行」或「取消」。</li>
+        </ol>
+
+        <div class="ok">
+          <span class="tag">重要</span>
+          <b>每个新对话都是干净的。</b>新建对话不会把上一个会话的历史自动带进来，
+          也不会偷偷恢复上次的上下文。需要延续之前的工作，就继续在原来的会话里说，
+          或者把文件放进收件箱再让新会话去读。
+        </div>
+
+        <h3>输入框上的控件</h3>
+        <table>
+          <thead><tr><th style="width:26%">控件</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td>加号</td><td>附件入口。当前版本上传还在迁移，点它会提示替代做法：把文件放进数据目录的 <code>收件箱</code>，然后在对话里说文件名或路径。</td></tr>
+            <tr><td>权限档位</td><td>显示当前是「严格 / 智能 / 完全访问」，点一下跳到设置。见第 12 节。</td></tr>
+            <tr><td>模型选择</td><td>显示当前模型，点开可以切换。切换后下一条消息生效。见第 4 节。</td></tr>
+            <tr><td>麦克风</td><td>本机语音识别，说完自动填进输入框。见第 9 节。</td></tr>
+            <tr><td>发送 / 停止</td><td>有内容时是发送；任务运行中是停止。</td></tr>
+          </tbody>
+        </table>
+
+        <h3>快捷短语</h3>
+        <p>空对话页输入框下面有一排快捷入口，点一下会把一句起始话填进输入框：</p>
+        <ul>
+          <li><strong>整理资料</strong>：帮我整理一下最近的文件</li>
+          <li><strong>分析表格</strong>：帮我分析这个表格</li>
+          <li><strong>协作办事</strong>：安排一次多员工协作</li>
+          <li><strong>优化提示词</strong>：优化提示词</li>
+          <li><strong>换个模型</strong>：直接打开模型管理</li>
+        </ul>
+
+        <h3>消息操作</h3>
+        <p>鼠标移到消息上会出现操作条。目前可以复制消息；「编辑重发」还没有接上，会给出提示。助手回复里的文件路径、命令和结论都可以直接复制走。</p>
+
+        <div class="warn">
+          <span class="tag">已知限制</span>
+          聊天附件上传、消息编辑重发仍在迁移中；微信扫码绑定仍需要旧版控制台。其余功能以本手册描述为准。
+        </div>
+      </section>
+
+      <!-- ================================================= 04 -->
+      <section id="models">
+        <h2 class="anchor-h"><a href="#models">#</a><span class="num">04</span>模型与 API Key</h2>
+
+        <h3>先配 Key</h3>
+        <p>
+          打开 <strong>设置 → 模型与 API Key</strong>。左侧是供应商列表，搜索框可以按名称过滤。
+          每家供应商一行，右侧会标出「使用中」或「已配置 Key」。点开一行可以：
+        </p>
+        <ul>
+          <li>填 API Key（保存后本机生效，不回显完整内容）；</li>
+          <li>点「去官网申请」打开申请页；</li>
+          <li>点「官方文档」查看该平台的接入说明；</li>
+          <li>点「测试连接」实际请求一次，确认 Key、网络和模型都可用；</li>
+          <li>自定义供应商可以填自己的 <code>Base URL</code> 和模型名，兼容任意 OpenAI 风格端点。</li>
+        </ul>
+
+        <div class="note">
+          <span class="tag">提示</span>
+          Key 只保存在本机 <code>配置\配置.yaml</code>，不会上传到任何地方。
+          也可以用环境变量（如 <code>DEEPSEEK_API_KEY</code>、<code>SENSENOVA_API_KEY</code>）提供。
+        </div>
+
+        <h3>内置供应商</h3>
+        <table>
+          <thead><tr><th style="width:42%">供应商</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>DeepSeek 官方</td><td>现役两款：<code>deepseek-flash</code>（V4.1-Flash-1017，1M 上下文）与 <code>deepseek-v4-pro</code>。旧的 deepseek-chat / deepseek-reasoner 已退役。</td></tr>
+            <tr><td>商汤日日新 SenseNova</td><td>新平台公测期免费：6.8 Flash / 6.8 Flash Lite，并聚合 Kimi K3、DeepSeek V4.1 Flash、GLM-5.3。</td></tr>
+            <tr><td>商汤日日新 企业版 ModelStudio</td><td>企业版端点，主力 <code>SenseNova V6.5 Pro</code>，适合内网或企业账号。</td></tr>
+            <tr><td>Moonshot 月之暗面 Kimi</td><td>Kimi K3.1 Pro / K3.1 Pro 高速版 / K3，1M 上下文，原生多模态。</td></tr>
+            <tr><td>智谱 AI · GLM</td><td>GLM-5.4（1M 上下文、128K 输出、图像/视频/文件输入）、GLM-5.3、GLM-5.3-Flash。</td></tr>
+            <tr><td>阿里通义千问</td><td>DashScope 兼容模式：Qwen4-Max（2.4T 旗舰）、Qwen3.8-Max / Flash、Qwen3.7-Plus。</td></tr>
+            <tr><td>MiniMax / 阶跃星辰</td><td>MiniMax-M4（1M 多模态）、Step 5（1M、64K 输出）。</td></tr>
+            <tr><td>硅基流动 SiliconFlow（聚合）</td><td>托管 DeepSeek V4.1 Flash、Kimi K3、GLM-5.3-Flash 等 170+ 开源模型。</td></tr>
+            <tr><td>xAI / OpenAI / Anthropic / Google / OpenRouter</td><td>海外主流与聚合平台：Grok 4.7、GPT-6.2 Astra/Sol、Claude Fable 5.2 / Opus 5.5、Gemini 4 系列；OpenRouter 可拉取数百个模型。</td></tr>
+            <tr><td>上海人工智能实验室 · 书生端砚</td><td>Intern-S2，科学多模态与长程科研 Agent。</td></tr>
+            <tr><td>自定义</td><td>任意 OpenAI 兼容端点，自己填 Base URL 与模型 ID。</td></tr>
+          </tbody>
+        </table>
+
+        <h3>模型选择器</h3>
+        <p>对话页输入框右下角显示当前模型。点开后有三个页签：</p>
+        <ol class="steps">
+          <li><strong>默认</strong>：内置的精选模型清单，按供应商分组，带上下文长度和推荐标记。适合快速挑一个能用的。</li>
+          <li><strong>线上</strong>：用已配置的 Key 向供应商实际拉取模型列表。聚合平台可能有几百个模型；顶部可以按厂商筛选、搜索关键字，列表每次渲染 60 条，滚到底自动加载更多。右上角支持强制刷新。内置清单更新再快也会滞后，<strong>以这里拉到的为准</strong>。</li>
+          <li><strong>自定义</strong>：只列需要手填 Base URL 的自定义端点。</li>
+        </ol>
+        <p>选中模型后立即切换，<strong>下一条消息生效</strong>，当前正在跑的任务不受影响。底部「模型管理」可以直接跳到设置里的供应商配置。</p>
+
+        <div class="warn">
+          <span class="tag">注意</span>
+          没有 Key 时程序会进入离线规则模式：能执行系统命令、本地 Excel / PPT 操作，
+          但无法进行自然语言理解和生成。模型报「余额或配额不足」时不会自动重试，需要到供应商控制台充值。
+        </div>
+      </section>
+
+      <!-- ================================================= 05 -->
+      <section id="sessions">
+        <h2 class="anchor-h"><a href="#sessions">#</a><span class="num">05</span>会话、项目与快捷键</h2>
+
+        <h3>搜索与新建</h3>
+        <ul>
+          <li>侧边栏顶部搜索框可以按标题过滤会话，<kbd>Ctrl</kbd> + <kbd>K</kbd> 直接聚焦。</li>
+          <li>「新建对话」或 <kbd>Ctrl</kbd> + <kbd>N</kbd> 创建新会话。新会话归属当前选中的项目。</li>
+          <li>点项目名切换当前项目，会话列表只显示该项目的会话；新建对话也归属当前项目。</li>
+        </ul>
+
+        <h3>右键菜单</h3>
+        <p>在任意会话行上点右键，或点行尾的「⋯」：</p>
+        <table>
+          <thead><tr><th style="width:24%">菜单项</th><th>说明</th><th style="width:16%">快捷键</th></tr></thead>
+          <tbody>
+            <tr><td>打开</td><td>进入该会话</td><td>—</td></tr>
+            <tr><td>重命名…</td><td>弹出输入框修改标题</td><td><kbd>F2</kbd></td></tr>
+            <tr><td>置顶 / 取消置顶</td><td>置顶后排到会话列表最前面</td><td>—</td></tr>
+            <tr><td>收藏 / 取消收藏</td><td>标记重要会话</td><td>—</td></tr>
+            <tr><td>复制会话</td><td>复制一份完整会话，便于保留原稿再继续</td><td>—</td></tr>
+            <tr><td>删除…</td><td>二次确认后删除，不可恢复</td><td><kbd>Delete</kbd></td></tr>
+          </tbody>
+        </table>
+        <p>项目行的右键菜单是「在此项目新建会话」「打开此项目」「重命名项目」。</p>
+
+        <h3>批量选择与删除</h3>
+        <p>「最近任务」标题右侧有「全选」和「选择」：点「全选」一步选中当前列表并进入多选；点「选择」再逐行挑。进入后：</p>
+        <ul>
+          <li>点某一行选中或取消；按住鼠标在行上上下拖动，可以连续划选。</li>
+          <li>点「全选」选中当前列表；有搜索词时只选搜索结果，不会碰到筛选范围外的会话。</li>
+          <li>点「删除所选」后二次确认，会话、执行记录和事件流一起清掉，不可恢复。</li>
+          <li>在任意会话上点右键，也能直接「全选当前列表」。</li>
+        </ul>
+        <p>「自动化」里的定时任务同样支持「全选 / 拖选 / 删除所选」；删除后到点不再执行。</p>
+        <p>多选状态下：<kbd>Ctrl</kbd> + <kbd>A</kbd> 全选，<kbd>Delete</kbd> 打开批量删除确认，<kbd>Esc</kbd> 退出多选。</p>
+
+        <h3>快捷键速查</h3>
+        <table>
+          <thead><tr><th style="width:38%">按键</th><th>动作</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td><td>搜索会话</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>N</kbd></td><td>新建对话</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>B</kbd></td><td>展开 / 收起侧边栏</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>,</kbd></td><td>打开设置</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>1</kbd></td><td>切到对话</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>2</kbd></td><td>切到聊天室</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>3</kbd></td><td>切到技能市场</td></tr>
+            <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd></td><td>打开 / 关闭执行详情</td></tr>
+            <tr><td><kbd>F2</kbd></td><td>重命名当前选中的会话</td></tr>
+            <tr><td><kbd>Delete</kbd></td><td>删除当前选中的会话（会确认）</td></tr>
+            <tr><td><kbd>Enter</kbd> / <kbd>Shift</kbd> + <kbd>Enter</kbd></td><td>发送 / 换行（对话与聊天室通用）</td></tr>
+            <tr><td><kbd>Esc</kbd></td><td>关闭模型选择器或弹窗</td></tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          <span class="tag">提示</span>
+          在输入框里打字时，<kbd>F2</kbd> 与 <kbd>Delete</kbd> 不会劫持按键，只有焦点在会话列表上时才生效。
+        </div>
+      </section>
+
+      <!-- ================================================= 06 -->
+      <section id="activity">
+        <h2 class="anchor-h"><a href="#activity">#</a><span class="num">06</span>执行详情</h2>
+
+        <p>
+          当一个任务不只是「回一句话」，而是真的动了手，执行详情会把它拆开给你看。
+          点顶栏的「执行详情」，或者按 <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>A</kbd>，
+          右侧会滑出面板。面板分五个区：
+        </p>
+        <table>
+          <thead><tr><th style="width:22%">区块</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td><strong>子智能体</strong></td><td>本轮派给了哪些数字员工、各自负责任么板块、任务号和状态。</td></tr>
+            <tr><td><strong>后台进程</strong></td><td>起了哪些命令或进程，对应工具（如 <code>cmd.run</code>）、耗时、成功还是失败。</td></tr>
+            <tr><td><strong>产出</strong></td><td>写了哪些文件、生成到哪个路径。文件会在工作区或回传区里。</td></tr>
+            <tr><td><strong>网页查询</strong></td><td>联网查了哪些关键词或网页。</td></tr>
+            <tr><td><strong>来源</strong></td><td>回复里引用了哪些网址，方便你回查。</td></tr>
+          </tbody>
+        </table>
+        <p>
+          任务运行中，面板会随进度实时更新；任务结束后，面板保留最近一次执行记录。
+          切换到历史会话时，会读取该会话的事件流，显示那一轮的执行情况。
+        </p>
+        <div class="note">
+          <span class="tag">提示</span>
+          如果面板是空的，说明这一轮只是普通对话，没有派子智能体、没有跑命令、没有写文件。
+        </div>
+      </section>
+
+      <!-- ================================================= 07 -->
+      <section id="skills">
+        <h2 class="anchor-h"><a href="#skills">#</a><span class="num">07</span>技能与技能市场</h2>
+
+        <h3>技能是什么</h3>
+        <p>
+          技能是一个带 <code>SKILL.md</code> 的文件夹，里面写了这个技能的说明、触发条件和做法。
+          装好之后，你在对话里说到触发词，它就会在后台被唤醒并参与这次任务，不需要每次手动点名。
+          也有的技能标记为「常驻」，每轮都会参与。
+        </p>
+        <p>
+          技能放在项目根目录的 <code>技能\</code> 下，每个子文件夹一个技能。
+          内置技能带「内置」标记；你自己装的是「外部安装」。安装记录在
+          <code>D:\AgentTeamData\技能安装记录.json</code>。
+        </p>
+
+        <h3>打开技能市场</h3>
+        <p>点侧边栏底部「技能市场」，或按 <kbd>Ctrl</kbd> + <kbd>3</kbd>。页面有三个页签：</p>
+        <ul>
+          <li><strong>已安装</strong>：列出本机全部技能，分「外部安装」和「内置」两组，显示触发词与开关。</li>
+          <li><strong>搜索仓库</strong>：从 GitHub / Gitee 按关键字搜索现成技能仓库，支持常用词快捷按钮。</li>
+          <li><strong>MCP 工具</strong>：安装和启停 MCP 服务器，每项会标明运行时（Node / Python）、是否需要 Key、环境是否满足。</li>
+        </ul>
+
+        <h3>安装一个技能</h3>
+        <ol class="steps">
+          <li>在「搜索仓库」里搜索，或者直接粘贴链接。支持 GitHub / Gitee 仓库或子目录、<code>skill.zip</code> 地址、本机文件夹路径（如 <code>D:\skills\我的技能</code>）。</li>
+          <li>点「预览安装」。程序会先下载或读取、解析 <code>SKILL.md</code>，并做安装前审计：显示技能名、说明、触发词、文件清单和硬拦项。</li>
+          <li>确认无误后点「安装」。安装完成后会提示技能名和唤醒词。装好立即生效，下一条消息就能触发。</li>
+        </ol>
+        <div class="note">
+          <span class="tag">提示</span>
+          下载与解压都使用数据目录下的临时文件夹，不会写到 C 盘；安装结束会清理残留。
+          GitHub 直连不通时会自动走镜像重试。Gitee 搜索需要配置 <code>GITEE_TOKEN</code>，
+          没有令牌时页面会给出明确提示；直接粘贴 Gitee 仓库链接安装不受影响。
+        </div>
+
+        <h3>多选与批量删除</h3>
+        <p>「已安装」列表支持三种选中方式，选中后一次删除：</p>
+        <ul>
+          <li>点每行左侧的复选框，逐个勾选；</li>
+          <li>在行上按住鼠标拖动，扫过多少行就选中多少行；</li>
+          <li>点工具栏的「全选外部」，一次选中所有外部安装的技能。</li>
+        </ul>
+        <p>
+          选中后顶部出现工具栏：<strong>已选 N 项</strong>、<strong>全选外部</strong>、<strong>取消选择</strong>、<strong>删除所选</strong>。
+          删除会二次确认，确认后直接删掉技能目录，<strong>不可恢复</strong>；内置技能不能被选中和删除。
+        </p>
+
+        <h3>插件市场（统一启停）</h3>
+        <p>「已安装」顶部有「插件市场」入口，技能市场里也有「插件市场」页签。它把三样东西放进同一个清单：</p>
+        <ul>
+          <li><strong>内置能力</strong>：代码 / 聊天 / 办公，主流程，不能关闭。</li>
+          <li><strong>技能插件</strong>：就是已安装的技能；关掉后不再按触发词注入，文件仍保留，重新打开立即恢复。</li>
+          <li><strong>MCP 插件</strong>：外部 server；开关会写配置并立刻重建连接。</li>
+        </ul>
+        <p>每行显示类型、触发词、权限和「需留意」标记；MCP 为空时可以直接跳到 MCP 工具页安装。开关状态会真正影响执行，不是只改界面。</p>
+
+        <h3>技能装了却不触发</h3>
+        <p>先看技能行上的触发词，然后在对话里自然地说出其中一个词。没有触发词可能是因为 <code>SKILL.md</code> 没写 <code>triggers</code>，程序会自动从技能名、标题、文件夹名推导；如果一个词都推不出来，可手动编辑 <code>SKILL.md</code> 补上。常驻技能不受触发词限制。</p>
+      </section>
+
+      <!-- ================================================= 08 -->
+      <section id="forum">
+        <h2 class="anchor-h"><a href="#forum">#</a><span class="num">08</span>聊天室</h2>
+
+        <p>
+          聊天室是一个多人群聊：每位发言人都有自己的头像和视角，按轮次发言，
+          你可以随时插话打断。适合「方向上有分歧、事后很难改」的选择，
+          让几种立场先吵清楚，再由你拍板。
+        </p>
+
+        <h3>开一间房</h3>
+        <ol class="steps">
+          <li>点侧边栏底部「聊天室」，或按 <kbd>Ctrl</kbd> + <kbd>2</kbd>，再点「新议题」。</li>
+          <li>填写「聊什么」。例如：新用户第一天的体验里，最该先改哪一处？</li>
+          <li>选视角：<strong>统一视角</strong>（所有人同一个角度）或 <strong>每人自定义</strong>（每个人单独设名字和角度）。</li>
+          <li>统一视角有七种预设：产品经理、工程师、设计师、用户、投资人、唱反调、中立顾问；人数可选 2–6 位。</li>
+          <li>每人自定义时，逐行填名字、选角度，最少 2 人、最多 6 人。</li>
+          <li>可以粘贴「背景资料」，会随议题发给每位与会者。最后点「拉他们进来聊」。</li>
+        </ol>
+
+        <h3>怎么看、怎么插话</h3>
+        <ul>
+          <li>每位发言人一条消息，左侧是彩色头像、名字和视角标签，右侧是时间。</li>
+          <li>你的消息在右侧，带「我」头像；系统提示居中显示。</li>
+          <li>底部输入框始终可用。别人正在说，你也可以发；按 <kbd>Enter</kbd> 发送，<kbd>Shift</kbd> + <kbd>Enter</kbd> 换行。</li>
+          <li>你发完之后，发言人会一条条接着回应，并会引用、反驳或补充前面出现过的观点。</li>
+          <li>状态标签会显示「正在讨论」或「等你开口」。点「停止」可以随时中止本轮。</li>
+          <li>点「复制纪要」把整段讨论复制走；讨论结束后会生成一段小结。</li>
+        </ul>
+
+        <div class="note">
+          <span class="tag">提示</span>
+          一次讨论大约等于人数 × 2–3 次模型调用，2 个人一轮通常十几次调用。
+          单间房有 7 分钟上限，超时会带着已有材料停下并说明没跑完。
+          房间里的人没有工具权限，只能凭已有知识和题面讨论；要落地仍然走正常的执行与审阅流程。
+        </div>
+
+        <div class="warn">
+          <span class="tag">区别</span>
+          聊天室用于「讨论和分歧」；要让多个数字员工真正分工干活，请在对话里说
+          「协作办事」或「按板块派活」，那会走任务派发与逐块审阅，不是聊天室的路径。
+        </div>
+
+        <p class="muted">
+          旧版的多轮投票房间（各自作答 → 匿名互评 → 投票）仍然保留，打开历史房间时按原样式显示；
+          新建的房间默认是群聊模式。
+        </p>
+      </section>
+
+      <!-- ================================================= 09 -->
+      <section id="voice">
+        <h2 class="anchor-h"><a href="#voice">#</a><span class="num">09</span>语音输入</h2>
+
+        <p>
+          对话页输入框右侧的麦克风按钮是本机语音识别。点一下开始听，
+          说中文，最多 12 秒；识别结果会直接填进输入框，你可以改完再发送。
+        </p>
+        <ul>
+          <li>识别使用 Windows 自带的语音引擎（System.Speech），<strong>不联网、不上传录音</strong>。</li>
+          <li>任务运行中不显示麦克风，先停止或等它结束。</li>
+          <li>没有麦克风、没有中文语音包、或者没听到声音时，会给出对应提示，不会静默失败。</li>
+          <li>识别不准时，直接改输入框里的文字即可；语音只是输入方式，不改变任务本身。</li>
+        </ul>
+        <div class="note">
+          <span class="tag">提示</span>
+          如果提示「没有可用的语音识别引擎」，到 Windows 设置 → 时间和语言 → 语音 里安装中文语音包；
+          如果提示「没有可用的麦克风」，检查系统输入设备和权限。
+        </div>
+      </section>
+
+      <!-- ================================================= 10 -->
+      <section id="schedule">
+        <h2 class="anchor-h"><a href="#schedule">#</a><span class="num">10</span>定时任务</h2>
+
+        <p>
+          侧边栏「自动化」区块管理定时任务。新建时并不需要填表：点「新建定时任务」，
+          输入框会自动填好一句「新建定时任务：每天 9 点帮我…」，把后面的内容补完整发送即可。
+        </p>
+        <ul>
+          <li>任务列表显示名称、执行时间和下次运行时间；点任务名可查看详情。</li>
+          <li>每行右侧的「开 / 关」可以暂停和恢复，不需要删除。</li>
+          <li>到点后任务按正常流程执行；需要确认的操作仍然会等你确认。</li>
+          <li>定时任务的数量和具体时间由对话里创建时决定，暂停状态会保留。</li>
+        </ul>
+      </section>
+
+      <!-- ================================================= 11 -->
+      <section id="settings">
+        <h2 class="anchor-h"><a href="#settings">#</a><span class="num">11</span>设置中心</h2>
+
+        <p>点侧边栏底部的齿轮，或按 <kbd>Ctrl</kbd> + <kbd>,</kbd>。左侧导航分五组：</p>
+
+        <table>
+          <thead><tr><th style="width:24%">页面</th><th>能改什么</th></tr></thead>
+          <tbody>
+            <tr><td><strong>个人资料</strong></td><td>昵称、头像与本机使用统计。</td></tr>
+            <tr><td><strong>常规</strong></td><td>任务进行中又发了一条消息时：选「排队」（等当前任务结束再执行）或「打断」（立即停止当前任务执行新消息）。</td></tr>
+            <tr><td><strong>模型与 API Key</strong></td><td>供应商列表、Key、自定义端点、测试连接。见第 4 节。</td></tr>
+            <tr><td><strong>上下文与压缩</strong></td><td>上下文告警阈值、自动压缩阈值、压缩时保留最近多少条消息。</td></tr>
+            <tr><td><strong>权限与安全</strong></td><td>严格 / 智能 / 完全访问三档，以及永远需要确认的硬底线。见第 12 节。</td></tr>
+            <tr><td><strong>微信接入</strong></td><td>查看微信通道连接状态；扫码绑定与掉线重连仍在旧版控制台完成。</td></tr>
+            <tr><td><strong>导入本机 Agent</strong></td><td>从 Claude Code、Codex CLI、Cline（VS Code / Cursor / Windsurf）导入会话、长期记忆和技能。只读本地文件，不联网。</td></tr>
+            <tr><td><strong>外观</strong></td><td>浅色 / 深色 / 跟随系统，以及橙、蓝、绿、紫四种强调色。</td></tr>
+            <tr><td><strong>关于</strong></td><td>版本号、配置文件位置、GitHub 仓库与许可说明。</td></tr>
+          </tbody>
+        </table>
+
+        <h3>导入其他 Agent 的数据</h3>
+        <p>
+          「导入本机 Agent」会扫描本机已有的 Agent 数据目录，检测到之后可以分别勾选
+          「会话」「长期记忆」「技能」再导入。Claude Code 的会话会按原始工作目录归组成本地项目；
+          记忆并入档案；技能复制进技能目录。原始文件不会被修改。
+        </p>
+
+        <h3>上下文压缩</h3>
+        <p>
+          长对话会占用模型上下文。到告警阈值时界面会提示，到压缩阈值时自动压缩历史；
+          「保留最近」决定压缩后原样保留多少条最近消息。也可以在对话里说「压缩」手动触发。
+        </p>
+      </section>
+
+      <!-- ================================================= 12 -->
+      <section id="security">
+        <h2 class="anchor-h"><a href="#security">#</a><span class="num">12</span>安全与权限</h2>
+
+        <p>
+          Agent 能操作你的电脑，所以每一个有副作用的动作都要过安全闸门。
+          输入框上的权限档位就是当前策略，点一下可以改。
+        </p>
+
+        <table>
+          <thead><tr><th style="width:20%">档位</th><th>行为</th></tr></thead>
+          <tbody>
+            <tr><td><strong>严格</strong></td><td>所有命令都要审批，包括 <code>dir</code>、<code>ipconfig</code> 这类只读命令。最稳，但每步都要确认。</td></tr>
+            <tr><td><strong>智能（推荐）</strong></td><td>只读命令自动执行；删文件、装软件、改注册表、有副作用的命令先问你。</td></tr>
+            <tr><td><strong>完全访问</strong></td><td>除两条硬底线外不再询问。适合你盯着屏幕的连续任务。</td></tr>
+          </tbody>
+        </table>
+
+        <h3>永远需要确认的硬底线</h3>
+        <ul>
+          <li><strong>覆盖已有文件</strong></li>
+          <li><strong>批量修改文件</strong></li>
+        </ul>
+        <p>这两类操作不可逆，即使开「完全访问」也仍然要确认。</p>
+
+        <h3>其他边界</h3>
+        <ul>
+          <li><strong>删除范围</strong>：只允许删除工作区和回传区里的内容；工作区外的文件一律拒绝。删除会进回收站，可以恢复。</li>
+          <li><strong>危险命令黑名单</strong>：格式化磁盘、磁盘分区、引导配置、注册表批量删除等直接拒绝，不给确认机会。</li>
+          <li><strong>确认是状态机</strong>：高危动作挂起后，你的下一条消息先被判断是确认还是取消；说别的事情会让挂起动作作废，而不是误执行。</li>
+          <li><strong>审计留痕</strong>：高危动作有记录，可以查看最近的操作。</li>
+        </ul>
+
+        <div class="danger">
+          <span class="tag">记住</span>
+          权限档位只影响「要不要问你」，不影响「能不能做」。黑名单和删除边界是代码里的硬约束，
+          不会因为切到「完全访问」而放开。
+        </div>
+      </section>
+
+      <!-- ================================================= 13 -->
+      <section id="capabilities">
+        <h2 class="anchor-h"><a href="#capabilities">#</a><span class="num">13</span>都能做什么</h2>
+
+        <p>下面这些都可以直接用自然语言说，不需要记命令格式。</p>
+
+        <h3>系统与桌面</h3>
+        <ul>
+          <li>截屏并回传图片；打开或关闭应用；查看桌面、下载、D 盘等目录。</li>
+          <li>查看电脑状态：CPU、内存、磁盘、电池、开机时长。</li>
+          <li>执行命令行：只读命令免确认，有副作用的先问。</li>
+        </ul>
+
+        <h3>文件与办公</h3>
+        <ul>
+          <li>Excel：看结构、数行数、预览、去重、排序、筛选、合并、按地区汇总生成透视表、写回 xlsx。</li>
+          <li>PPT：按大纲生成演示文稿、修改页面、导出 PDF。</li>
+          <li>大文件：10MB / 14 万行的表也能在几秒内看结构和统计；20MB / 48 万行的极端表有规模闸门，不会把机器拖垮。</li>
+        </ul>
+
+        <h3>代码与自动化</h3>
+        <ul>
+          <li>读代码、定位问题、修改、运行验证；不通过会继续改。</li>
+          <li>把重复操作写成脚本或定时任务。</li>
+        </ul>
+
+        <h3>多员工协作</h3>
+        <p>
+          活分成六个板块：信息搜集与核验、数据与表格、文档与演示、代码与自动化、
+          系统操作与桌面、对外沟通与调度。说「汇总销售表并出一份周报」，
+          主 Agent 只派需要的数据和文档两块，不会把六个员工全叫起来。
+          每块交回来会单独审阅，抓「说了没做、数字对不上、没有依据、半成品」，
+          不过就自动打回重做，最多两轮。判断做完看审阅结论，不看「跑完了」。
+        </p>
+
+        <h3>外部连接</h3>
+        <ul>
+          <li><strong>邮箱</strong>：通过 MCP 接入 IMAP / SMTP，能列未读、读信、起草回复；发送必须由你在界面上确认，模型自己发不出去。</li>
+          <li><strong>GitHub / GitLab / Gitee</strong>：OAuth 或私人令牌连接，只能读仓库、Issue、文件；这一版不做写操作。</li>
+          <li><strong>微信</strong>：可选的通道，推荐微信 PC 端 UI 自动化；扫码与连接管理在旧版控制台。</li>
+        </ul>
+      </section>
+
+      <!-- ================================================= 14 -->
+      <section id="data">
+        <h2 class="anchor-h"><a href="#data">#</a><span class="num">14</span>数据、备份与卸载</h2>
+
+        <h3>数据目录</h3>
+        <table>
+          <thead><tr><th style="width:30%">目录</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td><code>D:\AgentTeamData\会话</code></td><td>会话正文与元数据</td></tr>
+            <tr><td><code>D:\AgentTeamData\事件流</code></td><td>每个会话的执行事件（工具调用、产出、来源），执行详情读这里</td></tr>
+            <tr><td><code>D:\AgentTeamData\聊天室</code></td><td>聊天室房间与讨论记录</td></tr>
+            <tr><td><code>D:\AgentTeamData\任务</code></td><td>任务清单与定时任务</td></tr>
+            <tr><td><code>D:\AgentTeamData\记忆</code> / <code>档案</code></td><td>长期记忆与全局档案（每次干活前会读）</td></tr>
+            <tr><td><code>D:\AgentTeamData\空间</code></td><td>每个项目一个文件隔离区</td></tr>
+            <tr><td><code>D:\AgentTeamData\工作区</code> / <code>回传区</code> / <code>收件箱</code></td><td>Agent 的工作目录、回传文件、你放进去给它读的文件</td></tr>
+            <tr><td><code>D:\AgentTeamData\回收站</code></td><td>删除的文件，可恢复</td></tr>
+            <tr><td><code>D:\AgentTeamData\日志</code></td><td>运行日志，按日期分文件</td></tr>
+            <tr><td><code>D:\AgentTeamData\技能安装记录.json</code></td><td>每次安装技能的时间、来源与结果</td></tr>
+          </tbody>
+        </table>
+
+        <h3>改数据位置</h3>
+        <p>
+          编辑 <code>配置\配置.yaml</code>：
+        </p>
+        <pre><code>storage:
+  root: D:\AgentTeamData</code><button class="copy" type="button">复制</button></pre>
+        <p>
+          改成你想要的目录，重启后生效。程序会检查磁盘剩余空间；
+          低于 5GB 或路径不可用时，会自动换到空间最大的磁盘，并在启动日志里写明。
+          项目自身、临时下载和技能解压都不会写到 C 盘。
+        </p>
+
+        <h3>备份</h3>
+        <p>备份只需要复制三样：数据目录、<code>配置\配置.yaml</code>、<code>技能\</code>。程序代码和 <code>.venv</code> 不需要备份，重新部署即可。</p>
+
+        <h3>卸载</h3>
+        <ol class="steps">
+          <li>在托盘图标上右键，选「退出 Agent Team」，确认后台服务已停止。</li>
+          <li>删除程序目录（或从「设置 → 应用」卸载 Agent Team 桌面入口）。</li>
+          <li>如果需要连同数据一起删除，再删除数据目录；<strong>数据目录不会随程序卸载自动删除</strong>。</li>
+        </ol>
+      </section>
+
+      <!-- ================================================= 15 -->
+      <section id="faq">
+        <h2 class="anchor-h"><a href="#faq">#</a><span class="num">15</span>常见问题</h2>
+
+        <h3>连不上本机服务（127.0.0.1:8848）</h3>
+        <ul>
+          <li>先确认程序已经启动；界面顶部出现「连不上本机服务」横条时，它在自动重试。</li>
+          <li>检查 8848 端口是否被别的程序占用：<code>netstat -ano | findstr 8848</code>。被占用时改 <code>配置\配置.yaml</code> 里的 <code>web.port</code>。</li>
+          <li>防火墙拦截了本机回环请求时，允许 Python / Agent Team 通过防火墙。</li>
+        </ul>
+
+        <h3>模型不回复、回复空、报余额不足</h3>
+        <ul>
+          <li>到「设置 → 模型与 API Key」点「测试连接」，先确认 Key、网络、模型都通。</li>
+          <li>报「余额或配额不足」不会自动重试，需要到供应商控制台充值或换 Key。</li>
+          <li>报模型不存在时，换成该供应商的推荐模型；<code>deepseek-chat</code> / <code>deepseek-reasoner</code> 已退役。</li>
+          <li>聚合平台的模型名可能带厂商前缀（如 <code>deepseek-ai/DeepSeek-V3.2</code>），以「线上」页签拉到的为准。</li>
+        </ul>
+
+        <h3>新对话为什么没有之前的上下文</h3>
+        <p>
+          这是刻意设计。每个新对话从干净状态开始，不会自动导入旧会话，避免越聊越乱和信息串线。
+          要延续工作就留在原会话；要跨会话共享资料，把文件放进 <code>收件箱</code> 或存进项目的空间目录。
+        </p>
+
+        <h3>技能装了不触发</h3>
+        <ul>
+          <li>看「已安装」列表里的触发词，在对话里自然说出其中一个词。</li>
+          <li>技能没有触发词时，程序会从名字、标题、文件夹名推导；仍为空就编辑 <code>SKILL.md</code> 补上 <code>triggers</code>。</li>
+          <li>常驻技能每轮都参与，不受触发词限制。</li>
+          <li>安装后立即生效；如果界面还显示旧列表，刷新一次技能市场。</li>
+        </ul>
+
+        <h3>聊天室里有人不说话</h3>
+        <ul>
+          <li>先确认模型 Key 可用、额度充足；模型失败会显示系统提示。</li>
+          <li>每位发言人轮流接话，等当前发言结束；状态是「等你开口」时可以直接发一条。</li>
+          <li>单间房 7 分钟上限，超时会停下并写明没跑完；可以新建一间继续。</li>
+        </ul>
+
+        <h3>麦克风没有反应</h3>
+        <ul>
+          <li>确认系统里已连接麦克风，并允许应用访问麦克风。</li>
+          <li>确认安装了中文语音识别包；错误提示会写明是「没有麦克风」「没有引擎」还是「没听到内容」。</li>
+          <li>录音最多 12 秒；说完稍等，识别完成后文字会填进输入框。</li>
+        </ul>
+
+        <h3>附件按钮为什么只提示</h3>
+        <p>
+          附件上传还在迁移中。当前可以把文件放进 <code>D:\AgentTeamData\收件箱</code>，
+          然后在对话里直接说文件名或路径，它会去读。
+        </p>
+
+        <h3>旧版控制台在哪</h3>
+        <p>
+          程序优先显示新界面。旧版控制台只在 <code>wda\web_next</code> 目录不存在时才会出现；
+          微信扫码绑定等少数操作仍参考旧版。日常使用不需要打开旧版。
+        </p>
+
+        <h3>怎么更新</h3>
+        <p>
+          先退出托盘里的 Agent Team，替换程序文件，保留 <code>配置\</code>、
+          <code>技能\</code> 和 <code>D:\AgentTeamData</code>；再次启动即可。
+          更新不会清空会话、记忆和任务。
+        </p>
+      </section>
+
+      <!-- ================================================= 16 -->
+      <section id="commands">
+        <h2 class="anchor-h"><a href="#commands">#</a><span class="num">16</span>命令、自检与日志</h2>
+
+        <p>日常使用不需要命令行；排查问题或做验收时会用到下面这些。</p>
+
+        <pre><code>REM 启动（带控制台日志）
+.venv\Scripts\python 启动.py
+
+REM 启动前自检：依赖 / 配置 / 目录 / AI 连通性
+.venv\Scripts\python 启动.py --check
+
+REM 查看内置供应商与模型清单
+.venv\Scripts\python 启动.py --providers
+
+REM 离线跑一句话，看路由与回复
+.venv\Scripts\python 启动.py --say "我最近好累"
+
+REM 生成演示文件并跑通办公流程
+.venv\Scripts\python 启动.py --demo
+
+REM 端到端自检
+.venv\Scripts\python 脚本\自检.py
+
+REM 性能基准与事件循环阻塞检测
+.venv\Scripts\python 脚本\基准.py</code><button class="copy" type="button">复制</button></pre>
+
+        <p>
+          日志在 <code>D:\AgentTeamData\日志</code>，文件名按日期区分。
+          出现「模型不通」「技能装不上」「端口占用」时，先把对应时间段的日志发给维护者，
+          比截图报错更快定位。
+        </p>
+        <div class="note">
+          <span class="tag">提示</span>
+          本手册的网页版随时可以打开：点顶栏「文档」（会在系统浏览器里打开），或直接访问
+          <code>http://127.0.0.1:8848/docs</code>。
+        </div>
+      </section>
+
+      <!-- ================================================= 17 -->
+      <section id="more">
+        <h2 class="anchor-h"><a href="#more">#</a><span class="num">17</span>更多文档与许可</h2>
+
+        <table>
+          <thead><tr><th style="width:38%">文档</th><th>内容</th></tr></thead>
+          <tbody>
+            <tr><td><code>使用说明.md</code></td><td>项目根目录的原始说明书，偏技术实现与历史设计</td></tr>
+            <tr><td><code>文档\使用手册.html</code></td><td>本手册，可离线阅读、搜索、打印或导出 PDF</td></tr>
+            <tr><td><code>文档\使用手册.docx</code></td><td>本手册的 Word 版本，便于批注和转发</td></tr>
+            <tr><td><code>文档\01-架构设计.md</code></td><td>分层结构、消息流转、关键设计决策</td></tr>
+            <tr><td><code>文档\02-模型接入.md</code></td><td>各供应商接入细节、模型清单与迁移提醒</td></tr>
+            <tr><td><code>文档\04-踩坑与修复.md</code></td><td>真实缺陷的定位过程与修复方案</td></tr>
+            <tr><td><code>文档\07-插件与技能.md</code></td><td>档案、空间、任务、技能、上下文窗口的完整用法</td></tr>
+            <tr><td><code>变更记录.md</code></td><td>版本变更记录</td></tr>
+          </tbody>
+        </table>
+
+        <h3>许可与反馈</h3>
+        <p>
+          本项目为「源码公开、权利保留」：允许阅读、克隆、在自有设备上用于个人学习、
+          技术研究和非商业评估；<strong>禁止任何商业用途，禁止用于任何竞赛与评比</strong>，
+          禁止再分发修改版或衍生作品。完整条款见项目根目录 <code>LICENSE</code>。
+        </p>
+        <p>
+          仓库地址：<a href="https://github.com/bo117/AgentTeam" target="_blank" rel="noreferrer">github.com/bo117/AgentTeam</a>。
+          问题与建议可以直接在仓库提 Issue。
+        </p>
+
+        <footer class="end">
+          <span>Agent Team v0.7.3 · 使用手册</span>
+          <span>更新于 2026-12-04 · 与当前新界面一致</span>
+        </footer>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<button class="to-top" id="toTop" title="回到顶部" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var saved = '';
+    try { saved = localStorage.getItem('agentteam-doc-theme') || ''; } catch (e) {}
+    // 默认白底；只有用户手动切过深色才记住深色。
+    root.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
+    updateThemeBtn();
+
+    window.toggleTheme = function () {
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('agentteam-doc-theme', next); } catch (e) {}
+      updateThemeBtn();
+    };
+    function updateThemeBtn() {
+      var btn = document.getElementById('themeBtn');
+      if (!btn) return;
+      btn.textContent = root.getAttribute('data-theme') === 'light' ? '切换深色' : '切换浅色';
+    }
+
+    // 目录搜索
+    var input = document.getElementById('tocSearch');
+    if (input) {
+      input.addEventListener('input', function () {
+        var q = this.value.trim().toLowerCase();
+        document.querySelectorAll('#toc a').forEach(function (a) {
+          var hit = !q || a.textContent.toLowerCase().indexOf(q) >= 0;
+          a.classList.toggle('hidden', !hit);
+        });
+        document.querySelectorAll('#toc .toc-group').forEach(function (g) {
+          var any = Array.prototype.some.call(g.querySelectorAll('a'), function (a) {
+            return !a.classList.contains('hidden');
+          });
+          g.style.display = any ? '' : 'none';
+        });
+      });
+    }
+
+    // 滚动高亮
+    var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+    var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+    function highlight() {
+      var y = window.scrollY + 90;
+      var current = sections[0];
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].offsetTop <= y) current = sections[i];
+      }
+      links.forEach(function (a) {
+        a.classList.toggle('active', current && a.getAttribute('href') === '#' + current.id);
+      });
+      var top = document.getElementById('toTop');
+      if (top) top.classList.toggle('show', window.scrollY > 700);
+    }
+    window.addEventListener('scroll', highlight, { passive: true });
+    highlight();
+
+    // 复制按钮
+    document.querySelectorAll('pre .copy').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.parentElement.querySelector('code');
+        if (!code) return;
+        var text = code.innerText;
+        var done = function () {
+          var old = btn.textContent;
+          btn.textContent = '已复制';
+          setTimeout(function () { btn.textContent = old; }, 1200);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, done);
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          done();
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>

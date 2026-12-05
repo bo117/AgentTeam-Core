@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{i as t}from"./vendor-react-CuHJ8ARq.js";var n=e(t(),1);function r({children:e}){let[t,r]=(0,n.useState)(!1);return(0,n.useEffect)(()=>{let e=setTimeout(()=>r(!0),150);return()=>clearTimeout(e)},[]),t?e:null}export{r as t};

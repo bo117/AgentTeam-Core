@@ -1,0 +1,77 @@
+AgentTeam 源码许可 1.0
+（非商业 · 禁止参赛 · 保留署名）
+=================================================
+
+版权所有 (c) 2026 bo117 <bg20132513@qq.com>。保留所有权利。
+
+本许可适用于本仓库内的全部源代码、脚本、文档、技能说明与素材（下称「本作品」）。
+本作品公开可见，但**不是** OSI 认可的开源许可，属于「源码公开、权利保留」：
+默认不授予任何权利，仅授予下列明确写出的许可。
+
+一、允许的行为
+1. 阅读、克隆、下载本作品。
+2. 在你自己拥有或合法控制的设备上运行本作品，用于个人学习、技术研究、
+   教学演示或非商业性评估。
+3. 为上述目的修改本作品，并在你自己的设备上使用修改后的版本。
+4. 在**非商业**前提下再分发未修改的完整副本，条件是保留本许可全文、
+   保留版权声明与作者署名，并注明来源仓库地址。
+
+二、禁止的行为
+1. **禁止任何商业用途。** 包括但不限于：在公司、工作室、政府机构或其他
+   组织内部用于实际业务、生产环境、对外提供服务、承接项目交付；
+   以本作品或其修改版收费、内置到收费产品、作为付费服务的一部分；
+   用于商业产品的功能验证、竞品分析或投标演示。
+   「商业用途」按最宽解释：只要存在直接或间接的经济利益，即属商业用途。
+2. **禁止用于任何竞赛与评比。** 包括但不限于：学科竞赛、创新创业大赛、
+   命题赛、黑客松、编程马拉松、作品征集、评奖申报、课程设计评比、
+   团队赛与个人赛；也禁止把本作品或其修改版作为参赛作品、参赛作品的
+   组成部分、演示素材或技术底座提交。无论是否收费、是否获奖，一律禁止。
+3. 禁止再分发修改后的版本，禁止发布本作品的衍生作品。
+4. 禁止移除、隐藏或篡改版权声明、作者署名与本许可文本。
+5. 禁止将本作品或其代码用于训练、微调、蒸馏任何商业性人工智能模型，
+   或用于构建商业性代码生成数据集。
+6. 禁止将本作品整体或实质性部分重新许可为其他许可，或声明为其原创。
+
+三、商业授权
+如需商业使用、参赛使用或其他本许可未授予的用途，须事先取得版权持有人的
+单独书面授权。未取得书面授权的上述使用均属违约。
+
+四、终止
+违反本许可任一条款，你依据本许可取得的全部权利立即自动终止。
+终止后继续使用本作品，构成对著作权的侵犯。
+
+五、免责声明
+本作品按「现状」提供，不附带任何明示或默示的担保，包括但不限于对适销性、
+特定用途适用性与不侵权的担保。因使用本作品产生的任何直接或间接损失、
+数据丢失、设备损坏、账号封禁或法律纠纷，均由使用者自行承担；
+版权持有人不承担任何责任。
+
+六、其他
+本许可未明确授予的权利，均由版权持有人保留。
+本许可条款如与中华人民共和国法律强制性规定冲突，以法律规定为准，
+其余条款继续有效。
+
+-------------------------------------------------
+
+English summary (for reference only; the Chinese text above governs):
+
+Copyright (c) 2026 bo117. All rights reserved.
+
+This is a source-available, all-rights-reserved license, NOT an OSI-approved
+open source license. Permission is granted only to read, clone, run and
+modify the work for personal study, research, teaching or non-commercial
+evaluation on your own devices. Redistribution is limited to unmodified
+copies for non-commercial purposes, with this license, copyright notice and
+attribution kept intact.
+
+Commercial use of any kind is prohibited. Use in any contest, competition,
+hackathon, hackathon-style event, submission, award application or judged
+evaluation — individual or team, paid or unpaid — is prohibited. Redistributing
+modified versions and publishing derivative works are prohibited. Removing
+notices is prohibited. Training or fine-tuning commercial AI models on this
+work is prohibited.
+
+Any other use, including commercial or contest use, requires prior written
+permission from the copyright holder. Rights terminate automatically upon
+breach. The work is provided "as is", without warranty of any kind, and the
+copyright holder accepts no liability for any damages arising from its use.

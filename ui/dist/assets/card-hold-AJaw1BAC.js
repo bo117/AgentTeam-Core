@@ -1,0 +1,1 @@
+import{r as e}from"./rolldown-runtime-XKyaHtl9.js";import{i as t}from"./vendor-react-CuHJ8ARq.js";var n=e(t(),1);function r(e,t,r,i,a){let o=(0,n.useRef)(null),s=i.noteHeldCard;return(0,n.useLayoutEffect)(()=>()=>{let e=o.current;o.current=null,e?.()},[e,t,r,s,a]),()=>{a||o.current||!s||(o.current=()=>s(e,t,r,-1),s(e,t,r,1))}}export{r as t};

@@ -1,0 +1,152 @@
+import { Fragment, createElement as h, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { noteClientError } from '../client/diagnostics.js'
+import { ensureLocale, installLocale } from '../client/i18n.js'
+import { installMotionRest } from '../client/motion-rest.js'
+import { createLocale, setAppLocaleService } from './locale.js'
+import { App } from './app.js'
+import { openSessionFollow } from './api.js'
+import { startInitialStatePrefetch } from './boot-prefetch.js'
+import { registerEngineSettingsPlugin } from './engine-settings-bridge.js'
+import { ChatErrorBoundary } from './error-boundary.js'
+import { registerMathStyleLoader } from './math-render.js'
+import { paintMode } from './mode.js'
+import { pluginRuntime } from './plugin-runtime.js'
+import { slots } from './slots.js'
+import { createTeam } from './team.js'
+import { loadExternalUiPlugins } from './ui-plugin-loader.js'
+import './app.css'
+import './composer-classic.css'
+import './message-parity.css'
+import 'virtual:ds-bot-eager.css'
+
+registerMathStyleLoader(() => import('katex/dist/katex.min.css'))
+
+// Keep liveSystemTag empty until main-process IPC reports an OS language so browser
+// `navigator.language` updates on `languagechange` are never shadowed when IPC is absent.
+let liveSystemTag = ''
+try {
+  if (!localStorage.getItem('ds-bot:language')) localStorage.setItem('ds-bot:language', 'zh')
+} catch { /* private storage keeps the browser language */ }
+const refreshSystemTag = typeof globalThis.dsBotApp?.systemLanguage === 'function'
+  ? () => Promise.resolve(globalThis.dsBotApp.systemLanguage()).then((tag) => {
+    if (typeof tag === 'string' && tag.trim() !== '') liveSystemTag = tag
+    return tag
+  }).catch(() => undefined)
+  : null
+const appLocale = createLocale(navigator.language, {
+  getSystemTag: () => liveSystemTag || navigator.language,
+  refreshSystemTag,
+})
+globalThis.dsBotApp?.onSystemLanguage?.((tag) => {
+  if (typeof tag !== 'string' || tag.trim() === '') return
+  liveSystemTag = tag
+  appLocale.syncSystemTag(tag)
+})
+setAppLocaleService(appLocale)
+installLocale(appLocale, {
+  onError: (_lang, err) => { noteClientError('i18n-load', err) },
+})
+
+// Start prefetching both the active locale pack and the initial team `state` (plus its
+// opening DM session stream) immediately at T=0 so network/chunk I/O overlaps with IPC,
+// plugin setup, and initial React mount.
+const guessedLang = appLocale.getLocale().active
+startInitialStatePrefetch(guessedLang, openSessionFollow)
+const guessedLocaleLoad = ensureLocale(guessedLang).catch((err) => {
+  console.error(`ds-bot: failed to load initial locale "${guessedLang}"`, err)
+  noteClientError('i18n-load', err)
+})
+
+installMotionRest()
+pluginRuntime.provide('slots', slots)
+pluginRuntime.provide('react', Object.freeze({ createElement: h, Fragment, useState, useEffect, useMemo, useCallback, useRef }))
+pluginRuntime.use({
+  id: 'ds-bot.builtin-tool-views',
+  name: 'Built-in tool views',
+  pages: ['classic-chat'],
+  load: async () => {
+    const mod = await import('./builtin-tool-views.js')
+    return { apply: () => mod.registerBuiltinToolViews(slots) }
+  },
+})
+pluginRuntime.use({
+  id: 'ds-bot.classic-plan-view',
+  name: 'Classic plan card',
+  pages: ['classic-chat'],
+  load: async () => {
+    const mod = await import('./classic-plan-view.js')
+    return { apply: () => mod.registerClassicPlanView(slots) }
+  },
+})
+registerEngineSettingsPlugin(pluginRuntime, { pages: ['settings'] })
+globalThis.dsBotPlugins = pluginRuntime
+document.documentElement.lang = guessedLang
+// Mark desktop runtime so shared AgentTeam views skip DSH plugin-only document.body style writes.
+document.documentElement.dataset.dsbDesktop = ''
+// macOS puts the window buttons at the band's left end, over the sidebar (app.css).
+if (/mac/iu.test(navigator.userAgentData?.platform ?? navigator.platform)) document.documentElement.dataset.mac = ''
+
+// Light or dark before the team arrives; then the team's choice (mode.js).
+paintMode(undefined)
+
+const root = createRoot(document.getElementById('root'))
+const INITIAL_SYSTEM_LANG_WAIT_MS = 150
+const INITIAL_LOCALE_WAIT_MS = 800
+const initialSystemLanguage = refreshSystemTag
+  ? (() => {
+    let timer = null
+    return Promise.race([
+      refreshSystemTag().then((tag) => {
+        if (typeof tag === 'string' && tag.trim() !== '') appLocale.syncSystemTag(tag)
+      }),
+      new Promise((resolve) => { timer = setTimeout(resolve, INITIAL_SYSTEM_LANG_WAIT_MS) }),
+    ]).finally(() => { if (timer !== null) clearTimeout(timer) })
+  })()
+  : Promise.resolve()
+
+void initialSystemLanguage.then(async () => {
+  const initialLang = appLocale.getLocale().active
+  let localeTimer = null
+  const initialLoad = initialLang === guessedLang
+    ? guessedLocaleLoad
+    : ensureLocale(initialLang).catch((err) => {
+      console.error(`ds-bot: failed to load initial locale "${initialLang}"`, err)
+      noteClientError('i18n-load', err)
+    })
+  await Promise.race([
+    initialLoad,
+    new Promise((resolve) => { localeTimer = setTimeout(resolve, INITIAL_LOCALE_WAIT_MS) }),
+  ]).finally(() => { if (localeTimer !== null) clearTimeout(localeTimer) })
+  // Start the team store immediately before first render (without blocking FCP) so
+  // already-prefetched state and session streams connect without waiting for post-paint useEffect.
+  const team = createTeam()
+  let prestartedStop = team.start()
+  const safetyTimer = setTimeout(() => {
+    if (prestartedStop) {
+      const stop = prestartedStop
+      prestartedStop = null
+      stop()
+    }
+  }, 5_000)
+  return {
+    team,
+    takeStop() {
+      clearTimeout(safetyTimer)
+      const stop = prestartedStop
+      prestartedStop = null
+      return stop
+    },
+  }
+}).catch((err) => {
+  console.error('ds-bot: boot setup failed', err)
+  noteClientError('boot-setup', err)
+  return null
+}).then((initialTeam) => {
+  document.documentElement.lang = appLocale.getLocale().active
+  root.render(h(ChatErrorBoundary, { name: 'app', variant: 'pane' }, h(App, { initialTeam })))
+  // Load external UI plugins right after first render so they never contend with cold start.
+  const loadPlugins = () => { void loadExternalUiPlugins(pluginRuntime) }
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(loadPlugins)
+  else setTimeout(loadPlugins, 0)
+})

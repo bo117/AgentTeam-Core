@@ -1,0 +1,266 @@
+# ============================================================================
+#  微信远程桌面助手 · 配置文件
+#  这个文件就是唯一真源。改完重启生效（部分项支持「重载」命令热更新）。
+#  环境变量优先级更高，例如 DEEPSEEK_API_KEY / SENSENOVA_API_KEY / AI_PROVIDER
+# ============================================================================
+
+# ============================================================================
+#  身份归并：谁算「同一个用户」
+#  默认所有通道共用一份档案 / 任务 / 记忆 / 空间 ——
+#  你在微信里写的规矩，打开控制台也生效。
+#  想让不同通道各自独立（比如把 Agent 借给别人用），把 primary_uid 改成 ""。
+# ============================================================================
+identity:
+  primary_uid: "me"
+
+# ============================================================================
+#  存储位置
+#  空间 / 档案 / 任务 / 记忆 / 日志默认都放在项目内的 数据/。
+#  想放到 D 盘、移动硬盘或网盘同步目录，就把 root 填成绝对路径。
+#  注意：程序**不会自动迁移**已有数据，要自己把 数据/ 搬过去。
+#  也可以直接用环境变量 WDA_STORAGE_ROOT 覆盖（优先级更高）。
+# ============================================================================
+storage:
+  root: '/var/lib/agentteam'
+  # 技能目录。留空 = 项目内的 技能/
+  skills_dir: ""
+  # 单个空间在侧边栏最多列多少个文件
+  max_files_shown: 200
+
+# ---------------------------------------------------------------- Token 套餐（商业化）
+# 左下角会按「本机累计 tokens / monthly_tokens」画一条进度；
+# 鼠标放上去显示已用与剩余。不填 monthly_tokens 就只显示累计用量，
+# 不会编一个假的百分比。
+plan:
+  name: ''
+  monthly_tokens: 0
+
+
+ai:
+  # ---------------------------------------------------------------- 供应商
+  # 原生内置了四家，填 api_key 就能用，不需要手抄 base_url：
+  #
+  #   deepseek                DeepSeek 官方
+  #   sensenova               商汤日日新 SenseNova（新平台，公测免费）
+  #   sensenova-enterprise    商汤日日新 企业版 ModelStudio
+  #   custom                  任意 OpenAI 兼容端点（需要自己填 base_url）
+  provider: deepseek
+
+  # 只填这一项就能跑。留空则进入「离线规则模式」——
+  # 消息照收、系统命令照执行，但不会有人格化的对话与办公理解。
+  #
+  #   DeepSeek Key 申请：https://platform.deepseek.com/api_keys
+  #   商汤 Key 申请：    https://platform.sensenova.cn/console/keys
+  api_key: ""
+
+  # 留空 = 自动使用该供应商的官方地址（原生支持的核心）
+  base_url: ""
+
+  # 留空 = 自动使用该供应商的默认推荐模型
+  #   deepseek  -> deepseek-flash       (即 DeepSeek-V4.1-Flash，原生多模态)
+  #   sensenova -> sensenova-6.8-flash-lite
+  #
+  # 注意：deepseek-chat / deepseek-reasoner 已于 2026-07-24 退役，填了会直接报错。
+  model: ""
+
+  # 主模型失败/限流时依次尝试的备用模型（同一个供应商内）
+  fallback_models: []
+
+  max_tokens: 2048
+  temperature: 0.7
+  top_p: 1.0
+
+  # 单次请求超时（秒）
+  timeout: 20.0
+
+  # 首响预算（秒）：超过就先回一条「正在处理」，任务转后台继续。
+  # 这是保证「微信消息 3 秒内响应」的关键参数。
+  first_reply_budget: 3.0
+
+  # 失败重试次数（指数退避）
+  max_retries: 2
+
+  # 没有可用 Key 时是否退回离线规则模式（保证程序开箱能跑）
+  allow_offline_fallback: true
+
+# ---------------------------------------------------------------- 通道
+adapters:
+  # 本地 WebSocket + Web 控制台。零风险，建议一直开着——
+  # 它同时是你最好的调试台和应急入口。浏览器打开 http://127.0.0.1:8848
+  local_ws: true
+
+  # 微信 PC 端 UI 自动化。★ 推荐的实际可用路径。
+  # 前提：Windows + 已登录的微信 PC 版 + 安装 wxauto
+  #   .venv\Scripts\pip install wxauto uiautomation comtypes
+  wxauto: false
+
+  # wechaty sidecar（Node）。有付费 puppet token 时才值得开。
+  #   npm install -g wechaty wechaty-puppet-wechat4u
+  wechaty: false
+
+  # itchat。⚠️ 走微信网页版协议，2017 年后注册的账号基本登不上，通常不用开。
+  #   .venv\Scripts\pip install itchat
+  itchat: false
+
+web:
+  host: "0.0.0.0"
+  port: 8848
+  # 仅允许在 WDA_SERVER_MODE=1 且设置至少 32 位 WDA_WEB_TOKEN 时监听。
+  # 生产环境由 Nginx 提供 HTTPS，8848 不对公网开放。
+  allow_lan: true
+  token: ""
+
+wxauto:
+  # backend 可选 auto / wxauto4 / wxauto；不自动启用微信通道
+  backend: auto
+  # 默认不处理自己的消息；如开启，仅带显式前缀的自消息入站，防止回声
+  reply_self: false
+  command_prefix: "/agent "
+  # 要监听的会话名，必须和微信里显示的完全一致
+  # 建议先用「文件传输助手」跑通，稳定了再换成自己或别人的昵称
+  watch:
+    - 文件传输助手
+  # 轮询间隔（秒），不得低于 0.5。
+  poll_interval: 1.5
+  clear_input: true
+
+wechaty:
+  node_bin: node
+  sidecar_script: 桥接/微信桥接.js
+  puppet: wechaty-puppet-wechat4u
+  # 付费 puppet（padlocal / donut 等）才需要填
+  puppet_token: ""
+
+# ---------------------------------------------------------------- 安全边界
+security:
+  # 默认最高可用权限：普通可配置动作不二次确认。
+  # 代码侧仍会强制拦截命令黑名单、路径范围、档案禁项和不可逆操作。
+  confirm_actions: []
+
+  # 危险命令黑名单（正则，命中直接拒绝，连确认机会都不给）
+  command_denylist:
+    - '\bformat\s+[a-z]:'
+    - '\brm\s+-rf\s+/'
+    - '\bdiskpart\b'
+    - '\bvssadmin\b'
+    - '\bbcdedit\b'
+    - 'reg\s+delete\s+HKLM'
+    - '\bshutdown\b'
+    - '\bnet\s+user\b'
+    - 'cipher\s+/w'
+    - '\btakeown\b'
+    - '\bicacls\b.*/grant'
+
+  # 只读命令白名单：命中则**不需要**二次确认。
+  # 「运行 ipconfig」这种纯查询每次都弹确认既烦人又没意义 —— 它改不了任何东西。
+  readonly_commands:
+    - '^\s*(ipconfig|ifconfig|ping|tracert|nslookup|netstat|arp|route\s+print)\b'
+    - '^\s*(dir|ls|type|where|which|find|findstr|tree)\b'
+    - '^\s*(whoami|hostname|ver|systeminfo|tasklist|wmic\s+\w+\s+get)\b'
+    - '^\s*(echo|date\s*/t|time\s*/t)\b'
+    - '^\s*(git\s+(status|log|diff|branch)|node\s+-v|python\s+--version|pip\s+list)\b'
+    - '^\s*(get-process|get-service|get-childitem|get-date|get-location)\b'
+
+  # 二次确认有效期（秒），超时自动作废
+  confirm_ttl: 120
+
+  # 允许被删除的根目录白名单（相对项目根）。
+  # 这是硬边界：工作区以外的文件 agent 一律拒删。
+  delete_allow_roots:
+    - 数据/工作区
+    - 数据/回传区
+
+  # 单个回传文件大小上限（MB）
+  max_return_file_mb: 50
+
+# ---------------------------------------------------------------- 办公
+office:
+  # 大文件阈值（MB），超过则自动走流式处理路径
+  large_file_mb: 10
+
+  # 单个后台任务超时（秒）
+  task_timeout: 300
+
+  # structured = 只用结构化指令（最安全、最快）
+  # hybrid     = 结构化指令优先，表达不了时回退到代码生成（推荐）
+  # codegen    = 尽量用代码生成（最灵活，也最需要信任模型）
+  exec_mode: hybrid
+
+  # 是否允许「AI 生成 Python 代码」这条路径。
+  # 开着的意义：能处理结构化指令覆盖不到的自定义需求。
+  # 安全上做了三层：静态 AST 审计 + 独立子进程 + 超时强杀。
+  allow_codegen: true
+
+  preview_rows: 20
+
+  # 单次整表读入的行数上限。超过就**拒绝**，让你先筛选或拆分。
+  # 经验值：50 万行 × 10 列读进 pandas 大约占 400MB 内存。
+  # 调大之前先确认机器内存够 —— 这一项的目的是防止把电脑拖到卡死，
+  # 不是限制功能。
+  max_rows: 500000
+
+# ---------------------------------------------------------------- 邮箱
+# 这一条**不需要装任何东西**：走 Python 自带的 imaplib / smtplib，
+# 不依赖 Node、不依赖 npx，也不走 MCP。
+# 界面上填比改文件方便（侧栏 MCP 接入 → 不用装 Node 的连接），
+# 而且**授权码只该由界面写**——把凭据手打进一个可能发给别人的文件里，
+# 是这个项目最不该教的习惯。下面这份只说明有哪些项。
+mail:
+  enabled: true
+
+  # qq / 163 / exmail / custom
+  provider: qq
+
+  # 完整地址。填了服务商就按服务商的服务器，不用另填主机名
+  user: ""
+
+  # 授权码，不是登录密码。QQ 邮箱在 网页版 设置 → 账号与安全 →
+  # 开启 IMAP/SMTP 服务 之后给你 16 位字母。
+  # **这一项永远不该出现在分享出去的副本里**，也不回显、不进日志。
+  password: ""
+
+  # 端口保持 993 / 465（全程 SSL）。
+  # 143 / 587 那套 STARTTLS 这里不支持：少一条路径就少一类
+  # 「这台机器能连那台不能连」的排查。
+  imap_port: 993
+  smtp_port: 465
+
+  # 自定义服务商（provider: custom）才需要填这两个
+  imap_host: ""
+  smtp_host: ""
+
+# ---------------------------------------------------------------- 连接账号（GitHub / GitLab / Gitee）
+# 只在**第一次授权**时用得上：填了 Client ID，界面就能点「开始授权」跳过去。
+# 建应用的地方在界面的「连接账号」卡片上有链接。
+# **不需要 Client Secret**：设备码流程用不上它（GitHub 官方文档明确写了）。
+# 令牌不在这里 —— 它在 数据/连接/账号.json，由界面写、由界面删，
+# 任何接口都不会把它返回出来。
+connectors:
+  enabled: true
+  github:
+    client_id: ""
+  gitlab:
+    client_id: ""
+    base_url: ""       # 自建 GitLab 才填，如 https://gitlab.example.com
+  gitee: {}            # Gitee 走私人令牌，不需要 client_id
+
+# ---------------------------------------------------------------- 情感陪伴
+companion:
+  # 人格设定文件（放在 配置/ 下）。用户可在电脑上直接编辑，改完立即生效
+  # （每次调用时读盘 + mtime 缓存，不用重启）。
+  #
+  # 默认「人格.md」。**别填英文名** —— 磁盘上的名字一律中文。
+  # 历史上这里填的是 persona.md，而项目后来把文件改名成了 人格.md，
+  # 配置项漏改，于是用户手写的那份人格**从未生效**，
+  # 实际加载的一直是自动生成的简版。
+  persona_file: 人格.md
+
+  # 是否让 AI 自动从对话里抽取长期记忆
+  auto_memory: true
+
+  # 单次注入 System Prompt 的记忆条数上限
+  memory_inject_topk: 8
+
+# ---------------------------------------------------------------- 其他
+# 是否记录每条消息的处理耗时（用于验证「3 秒首响」指标）
+trace_latency: true

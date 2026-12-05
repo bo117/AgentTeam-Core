@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  AgentTeam · 身份标记（2026-11-23 重设计）
+
+  用户要求：参考 Google Antigravity 的观感，把 A 大写，换掉旧的终端提示符。
+  设计语言：
+    · 圆角方块底板 + 靛蓝→青 的对角渐变（Antigravity 那种「升力」色）
+    · 大写 A：两条粗腿 + 一条**悬浮横杠** —— 横杠不接触腿，
+      表达「反重力 / 把活托起来」，也是 AgentTeam 的首字母
+    · 右上角一颗小轨道点：主 Agent 调度多个执行者的隐喻
+    · 16px 下仍可读：腿宽 7/64，横杠 5/64，对比度足够
+  可复现：纯矢量，任何时候能重画；位图由它渲染而来。
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"
+     width="64" height="64" role="img" aria-label="AgentTeam">
+  <title>AgentTeam</title>
+  <defs>
+    <linearGradient id="at-tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b7f9f"/>
+      <stop offset="0.55" stop-color="#7d94a8"/>
+      <stop offset="1" stop-color="#9aabb9"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#at-tile)"/>
+  <!-- 大写 A 的两条腿 -->
+  <path d="M18.5 46 L32 17 L45.5 46" fill="none" stroke="#ffffff"
+        stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 悬浮横杠：与腿留出缝隙，表达「托举 / 反重力」 -->
+  <rect x="25" y="33.6" width="14" height="5.4" rx="2.7" fill="#ffffff"/>
+  <!-- 轨道点：调度中的执行者 -->
+  <circle cx="47.5" cy="16.5" r="3.4" fill="#d3dde6"/>
+</svg>

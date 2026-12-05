@@ -1,0 +1,36 @@
+[Unit]
+Description=AgentTeam authenticated web service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=agentteam
+Group=agentteam
+WorkingDirectory=/opt/agentteam
+EnvironmentFile=-/opt/agentteam/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=WDA_SERVER_MODE=1
+ExecStart=/opt/agentteam/.venv/bin/python /opt/agentteam/启动.py --server
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/agentteam /var/lib/agentteam
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

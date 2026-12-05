@@ -1,0 +1,135 @@
+import{n as e,r as t}from"./rolldown-runtime-XKyaHtl9.js";import{i as n}from"./vendor-react-CuHJ8ARq.js";import{Dr as r,Er as i,Ha as a,at as o,cr as s,ia as c,nn as l,pr as u,rn as d,rr as f,tr as p,xa as m}from"./ds-bot-core-DZQJGE79.js";var h=e({GOAL_CSS:()=>j,GoalIsland:()=>A,canSetGoal:()=>x,goalEventText:()=>C,goalView:()=>S,hasGoalAdmin:()=>b}),g=t(n(),1),_=new Set([`reported`,`done`]),v=new Set([`active`,`paused`]),y=4,b=(e,t)=>e!==void 0&&e.members?.includes(e.admin)===!0&&t.byId?.[e.admin]!==void 0,x=(e,t)=>b(e,t)&&e.goal?.status!==`active`&&e.goal?.status!==`paused`;function S(e,{roster:t={},roomWork:n=[]}={}){if(e==null)return null;let r=e.stages??[],i=r.length,o=e.current,s=v.has(e.status)?r[o]:void 0,c=s!==void 0&&(s.tasks??[]).every(e=>_.has(e.status)),l=e.status===`drafting`?void 0:e.status===`stopped`?r.filter(e=>e.status===`passed`).length:s===void 0?i:o+1,u=e.status===`drafting`?a(`Aligning the goal with you`):e.status===`stopped`?a(`Stopped`):e.status===`complete`?a(`Goal reached`):e.status===`paused`?s?a(`Paused · {title}`,{title:s.title}):a(`Paused`):e.idle===!0?s?a(`Waiting for you · {title}`,{title:s.title}):a(`Waiting for you`):s===void 0?a(`Final check`):c?a(`Checking · {title}`,{title:s.title}):s.title,d=r.map((t,n)=>t.status===`passed`?`done`:n===o&&e.status===`paused`?`paused`:n===o&&e.status===`active`?c?`checking`:`current`:`todo`),f=new Set((n??[]).map(e=>e.botId)),p=new Set,m=(s?.tasks??[]).filter(e=>p.has(e.botId)||t.byId?.[e.botId]===void 0?!1:(p.add(e.botId),!0)).map(e=>({bot:t.byId[e.botId],working:f.has(e.botId)||e.status===`working`})),h=r.map((n,r)=>({n:r+1,title:n.title,acceptance:n.acceptance,status:n.status,kind:n.status===`passed`?`passed`:r===o&&v.has(e.status)?`current`:`upcoming`,tasks:(n.tasks??[]).map(e=>({bot:t.byId?.[e.botId],task:e.task,status:e.status})),evidence:n.evidence,reworks:n.reworks??0,feedback:n.feedback}));return{status:e.status,idle:e.idle===!0,title:e.title??``,number:l,count:i,segments:d,barLabel:u,faces:m,stages:h}}function C(e){switch(e?.event){case`draft`:return a(`Setting a goal`);case`start`:return a(`Goal set: {title} · {count} stages`,{title:e.title,count:e.count});case`pass`:return e.next===void 0?a(`All {count} stages passed`,{count:e.count}):a(`Stage {n} passed · now stage {m}: {next}`,{n:e.stage,m:(e.stage??0)+1,next:e.next});case`rework`:return a(`Stage {n} sent back for rework`,{n:e.stage});case`revise`:return a(`Goal updated`);case`pause`:return a(`Goal paused`);case`resume`:return a(`Goal resumed`);case`complete`:return a(`Goal reached: {title}`,{title:e.title});case`stop`:return a(`Goal stopped`);default:return e?.title??``}}function w({island:e,close:t}){return o(t),(0,g.useEffect)(()=>{let n=n=>{e.current&&!e.current.contains(n.target)&&t()};return window.addEventListener(`mousedown`,n,!0),()=>window.removeEventListener(`mousedown`,n,!0)},[t]),null}function T({view:e,open:t,room:n,actions:a}){return(0,g.createElement)(`button`,{type:`button`,className:`bt-goal-bar`,"aria-expanded":t,onClick:()=>a.toggleGoal(n.id)},e.status===`complete`?(0,g.createElement)(`span`,{className:`bt-goal-check`,"aria-hidden":!0},(0,g.createElement)(i)):(0,g.createElement)(`span`,{className:`bt-goal-dot`,"aria-hidden":!0}),(0,g.createElement)(`span`,{className:`bt-goal-label`},e.barLabel),e.segments.length>0?(0,g.createElement)(`span`,{className:`bt-goal-segs`,"aria-hidden":!0},e.segments.map((e,t)=>(0,g.createElement)(`i`,{key:t,"data-seg":e}))):null,e.faces.length>0?(0,g.createElement)(`span`,{className:`bt-goal-faces`,"aria-hidden":!0},e.faces.slice(0,y).map(e=>(0,g.createElement)(`span`,{key:e.bot.id,className:`bt-goal-face`},(0,g.createElement)(d,{bot:e.bot,size:18,state:e.working?`working`:`idle`}))),e.faces.length>y?(0,g.createElement)(`span`,{className:`bt-goal-more`},`+${e.faces.length-y}`):null):null,(0,g.createElement)(`span`,{className:`bt-goal-chev`,"aria-hidden":!0},(0,g.createElement)(r)))}function E({task:e,working:t}){let n=t.has(e.bot?.id)||e.status===`working`,r=_.has(e.status);return(0,g.createElement)(`div`,{className:`bt-goal-task`,"data-task":e.status===`pending`?`pending`:void 0},(0,g.createElement)(`span`,{className:`bt-goal-tav`},e.bot?(0,g.createElement)(l,{bot:e.bot,size:20,state:n?`working`:`idle`}):null,r?(0,g.createElement)(`span`,{className:`bt-goal-tdone`,"aria-hidden":!0},(0,g.createElement)(i)):null),(0,g.createElement)(`span`,{className:`bt-goal-ttext`},(0,g.createElement)(`span`,{className:`bt-goal-tname`,style:e.bot?{color:m(c(e.bot))}:void 0},e.bot?.name??a(`a Bot`)),` `,e.task))}var D=3e3;function O({goal:e,view:t,room:n,roster:o,actions:s,working:c}){let l=v.has(t.status)&&e.current<t.stages.length?e.current:-1,[u,d]=(0,g.useState)(l),[f,p]=(0,g.useState)(!1),[m,h]=(0,g.useState)(!1);(0,g.useEffect)(()=>d(v.has(t.status)&&e.current<t.stages.length?e.current:-1),[t.status,e.current]),(0,g.useEffect)(()=>{if(!m)return;let e=setTimeout(()=>h(!1),D);return()=>clearTimeout(e)},[m]);let _=(0,g.useRef)(null);(0,g.useEffect)(()=>{let e=_.current;if(e===null||typeof ResizeObserver!=`function`)return;let n=t.stages.length>=10?17:14,r=()=>e.querySelectorAll(`.bt-goal-step`).forEach(e=>e.classList.toggle(`bt-goal-mini`,e.clientWidth<n)),i=new ResizeObserver(r);return i.observe(e),r(),()=>i.disconnect()},[t.stages.length]);let y=t=>void Promise.resolve(s.goalControl(n.id,e.id,t)).catch(e=>s.reportError(e,`goal`)),b=u>=0?t.stages[u]:void 0,x=(e,t,...n)=>(0,g.createElement)(`div`,{key:e,className:`bt-goal-sec`},(0,g.createElement)(`div`,{className:`bt-goal-sub`},t),...n.map((e,t)=>(0,g.createElement)(`div`,{key:t,className:`bt-goal-text`},e))),S=e.objective!==void 0||e.acceptance!==void 0||e.constraints?.length>0,C=o.byId?.[n.admin]?.name??a(`a Bot`);return(0,g.createElement)(`div`,{className:`bt-goal-panel`,role:`region`,"aria-label":t.title},(0,g.createElement)(`div`,{className:`bt-goal-body`},t.status===`drafting`?null:(0,g.createElement)(`div`,{ref:_,className:`bt-goal-steps`,role:`group`,"aria-label":a(`Stages`)},t.stages.map((e,n)=>(0,g.createElement)(`button`,{key:e.n,type:`button`,className:`bt-goal-step`,"data-step":e.kind===`current`&&(t.status===`paused`||t.idle===!0)?`waiting`:e.kind,"data-sel":n===u||void 0,title:a(`Stage {n}: {title}`,{n:e.n,title:e.title}),"aria-label":a(`Stage {n}: {title}`,{n:e.n,title:e.title}),"aria-current":n===l?`step`:void 0,onClick:()=>d(n)},(0,g.createElement)(`span`,{className:`bt-goal-node`},e.status===`passed`?(0,g.createElement)(i):e.n)))),(0,g.createElement)(`div`,{key:`s${u}`,className:`bt-goal-bstage`},t.status===`drafting`?e.brief?(0,g.createElement)(`div`,{className:`bt-goal-btext`},e.brief):null:b===void 0?(0,g.createElement)(g.Fragment,null,e.summary?(0,g.createElement)(`div`,{className:`bt-goal-btext`},e.summary):null,e.evidence?(0,g.createElement)(`div`,{className:`bt-goal-evi`},e.evidence):null,t.status===`stopped`&&e.reason?(0,g.createElement)(`div`,{className:`bt-goal-evi`},e.reason):null):(0,g.createElement)(g.Fragment,null,(0,g.createElement)(`div`,{className:`bt-goal-bline`},(0,g.createElement)(`span`,{className:`bt-goal-btitle`},b.title),u!==l&&l>=0?(0,g.createElement)(`button`,{type:`button`,className:`bt-goal-back`,onClick:()=>d(l)},a(`Back to current stage`)):null),b.acceptance?(0,g.createElement)(`div`,{className:`bt-goal-line`},a(`Done when: {text}`,{text:b.acceptance})):null,u===l&&b.reworks>0&&b.feedback?(0,g.createElement)(`div`,{className:`bt-goal-rw`},b.reworks>1?a(`Sent back {n} times by {admin}. Last time: {feedback}`,{n:b.reworks,admin:C,feedback:b.feedback}):a(`Sent back by {admin}: {feedback}`,{admin:C,feedback:b.feedback})):null,b.evidence!==void 0&&b.status===`passed`?(0,g.createElement)(`div`,{className:`bt-goal-evi`},a(`Evidence: {text}`,{text:b.evidence})):null,b.tasks.length>0?(0,g.createElement)(`div`,{className:`bt-goal-tasks`},b.tasks.map((e,t)=>(0,g.createElement)(E,{key:t,task:e,working:c}))):null)),f&&S?(0,g.createElement)(`div`,{className:`bt-goal-ckbody`},e.objective?x(`objective`,a(`Objective`),e.objective):null,e.acceptance?x(`acceptance`,a(`Done when`),e.acceptance):null,e.constraints?.length>0?x(`rules`,a(`Rules`),(0,g.createElement)(`ul`,{className:`bt-goal-rules`},e.constraints.map((e,t)=>(0,g.createElement)(`li`,{key:t},e)))):null):null),(0,g.createElement)(`div`,{className:`bt-goal-foot`},S?(0,g.createElement)(`button`,{type:`button`,className:`bt-goal-checks`,"aria-expanded":f,onClick:()=>p(!f)},(0,g.createElement)(`span`,{className:`bt-goal-mchev`,"aria-hidden":!0},(0,g.createElement)(r)),a(`Goal and checks`)):(0,g.createElement)(`span`),(0,g.createElement)(`span`,{className:`bt-goal-facts`},t.status===`paused`&&c.size>0?(0,g.createElement)(`button`,{type:`button`,className:`bt-goal-back`,onClick:()=>void Promise.resolve(s.stopRoomWork(n.id)).catch(e=>s.reportError(e,`stop`))},a(`Stop current work too`)):null,t.status===`active`?(0,g.createElement)(`button`,{type:`button`,className:`bt-soft bt-soft-sm`,onClick:()=>y(`pause`)},a(`Pause`)):null,t.status===`paused`?(0,g.createElement)(`button`,{type:`button`,className:`bt-soft bt-soft-sm`,onClick:()=>y(`resume`)},a(`Resume`)):null,t.status===`active`||t.status===`paused`?(0,g.createElement)(`button`,{type:`button`,className:`bt-soft bt-soft-sm bt-goal-danger`,"data-armed":m||void 0,onClick:()=>m?y(`stop`):h(!0)},a(m?`Stop the goal?`:`Stop`)):null,t.status===`complete`||t.status===`stopped`?(0,g.createElement)(`button`,{type:`button`,className:`bt-soft bt-soft-sm`,onClick:()=>y(`clear`)},a(`Clear`)):null,t.status===`drafting`?(0,g.createElement)(`button`,{type:`button`,className:`bt-soft bt-soft-sm`,onClick:()=>y(`clear`)},a(`Cancel`)):null)))}function k({room:e,roster:t,actions:n}){let[r,i]=(0,g.useState)(``),[o,s]=(0,g.useState)(!1),c=t.byId?.[e.admin]?.name??a(`a Bot`),l=()=>{n.closeGoalCompose(),n.closeGoal()},u=()=>{let t=r.trim();t===``||o||(s(!0),Promise.resolve(n.goalDraft(e.id,t)).then(()=>{n.closeGoalCompose(),n.closeGoal()},e=>{n.reportError(e,`goal`),s(!1)}))};return(0,g.createElement)(`div`,{className:`bt-goal-compose`},(0,g.createElement)(`label`,{className:`bt-goal-clabel`,htmlFor:`bt-goal-brief`},a(`What should this group achieve?`)),(0,g.createElement)(`textarea`,{id:`bt-goal-brief`,className:`bt-input bt-input-area bt-goal-input`,rows:2,value:r,onChange:e=>{i(e.target.value);let t=e.currentTarget;t.style.height=`auto`,t.style.height=`${t.scrollHeight}px`},onKeyDown:e=>{e.key===`Enter`&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&(e.preventDefault(),u()),e.key===`Escape`&&!e.nativeEvent.isComposing&&e.keyCode!==229&&(e.stopPropagation(),l())},autoFocus:!0}),(0,g.createElement)(`div`,{className:`bt-goal-chint`},a(`{admin} asks what is still open, then writes the goal with its checks and stages.`,{admin:c})),(0,g.createElement)(`div`,{className:`bt-goal-cbtns`},(0,g.createElement)(`button`,{type:`button`,className:`bt-soft bt-soft-sm`,onClick:l},a(`Cancel`)),(0,g.createElement)(`button`,{type:`button`,className:`bt-send bt-soft-sm`,disabled:r.trim()===``||o,onClick:u},a(`Start`))))}function A({room:e,goal:t,view:n,open:r,composing:i,approvalPod:a=null,approvalOpen:o=!1,approvalsCount:s=0,taskPod:c=null,taskOpen:l=!1,taskCount:d=0,taskHoverReveal:f=!1,taskBadge:p=null,roomWork:m,roster:h,actions:_,pill:v}){let y=(0,g.useRef)(null),b=(0,g.useRef)(null),[x,S]=(0,g.useState)(!1),C=a!==null,E=c!==null,D=o&&C,A=l&&E&&!D,j=r&&!D&&!A,M=j||D||A,N=i||n!==null,P=f&&E&&!N&&!C&&!M&&!x,F=D?`apv:${s}`:A?`task:${d}`:j?`goal`:i?`compose`:P?`compact`:`closed`;u(y,F,{width:!0}),(0,g.useEffect)(()=>()=>{b.current&&clearTimeout(b.current)},[]),(0,g.useEffect)(()=>{f&&E||S(!1)},[f,E]);let I=f?()=>{b.current&&=(clearTimeout(b.current),null),S(!0)}:void 0,L=f?()=>{b.current&&clearTimeout(b.current),b.current=setTimeout(()=>{b.current=null,S(!1)},180)}:void 0,R=new Set((m??[]).map(e=>e.botId));return(0,g.createElement)(`div`,{ref:y,className:`bt-island`,"data-goal":n?.status??(i?`compose`:void 0),"data-idle":n?.idle||void 0,"data-approval":C||void 0,"data-open":M||void 0,"data-tasks-open":A||void 0,"data-compact":P||void 0,onMouseEnter:I,onMouseLeave:L},M||i?(0,g.createElement)(w,{island:y,close:()=>{i&&_.closeGoalCompose?.(),r&&_.closeGoal?.(),o&&_.closeApproval?.(),l&&_.closeTaskDeck?.()}}):null,(0,g.createElement)(`div`,{className:`bt-island-top`},v,P?p:null),P?null:(0,g.createElement)(`div`,{className:`bt-goal-pod`},a,C&&E?(0,g.createElement)(`span`,{className:`bt-island-sep`,"aria-hidden":!0}):null,c,(C||E)&&N?(0,g.createElement)(`span`,{className:`bt-island-sep`,"aria-hidden":!0}):null,i?(0,g.createElement)(k,{room:e,roster:h,actions:_}):n===null?null:(0,g.createElement)(g.Fragment,null,(0,g.createElement)(T,{view:n,open:j,room:e,actions:_}),j?(0,g.createElement)(O,{goal:t,view:n,room:e,roster:h,actions:_,working:R}):null)))}var j=`
+/* One Liquid Glass surface: luminous frosted crystal glass with high text
+   legibility over scrolling chat content, crisp specular top bevel, and soft
+   atmospheric depth. Reshapes smoothly on SPRING_SHAPE. */
+.bt-island{position:relative;z-index:6;align-self:flex-start;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;width:min(380px,calc(100% - 120px));background:linear-gradient(168deg,color-mix(in srgb,var(--bt-card) 93%,transparent) 0%,color-mix(in srgb,var(--bt-main) 86%,transparent) 54%,color-mix(in srgb,var(--bt-card) 90%,transparent) 100%);-webkit-backdrop-filter:blur(40px) saturate(185%) brightness(1.02);backdrop-filter:blur(40px) saturate(185%) brightness(1.02);border:1px solid var(--bt-island-rim);border-radius:20px;box-shadow:var(--bt-island-shadow);color:var(--bt-ink);font-family:inherit;font-size:14px;line-height:20px;box-sizing:border-box;transition:${s(p,`border-radius`)}}
+.bt-island::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:var(--bt-island-sheen);z-index:0}
+.bt-island>*{position:relative;z-index:1}
+body[data-ds-dark-theme] .bt-island{background:linear-gradient(168deg,color-mix(in srgb,var(--bt-card) 86%,transparent) 0%,color-mix(in srgb,var(--bt-main) 80%,transparent) 54%,color-mix(in srgb,var(--bt-card) 84%,transparent) 100%);-webkit-backdrop-filter:blur(40px) saturate(185%) brightness(1.05);backdrop-filter:blur(40px) saturate(185%) brightness(1.05)}
+body:is([data-bt-effects=reduced],[data-bt-effects=off]) .bt-island{background:var(--bt-card);-webkit-backdrop-filter:none;backdrop-filter:none;border:.5px solid var(--bt-glass-rim);box-shadow:var(--bt-glass-shadow)}
+body:is([data-bt-effects=reduced],[data-bt-effects=off]) .bt-island::before{display:none}
+.bt-island[data-open]{width:min(560px,calc(100% - 48px));border-radius:22px}
+.bt-island[data-open][data-tasks-open]{width:min(450px,calc(100% - 48px))}
+.bt-island[data-compact]{width:auto;max-width:min(380px,calc(100% - 120px));border-radius:20px}
+.bt-island-top{flex:none;display:flex;align-items:center;min-width:0;height:40px;white-space:nowrap}
+.bt-island[data-morph]{overflow:hidden}
+.bt-island .bt-pill{width:100%;max-width:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;border-radius:20px 20px 0 0}
+.bt-island[data-compact] .bt-pill{width:auto;border-radius:20px;padding-right:10px}
+.bt-island[data-compact] .bt-pill-go{display:none}
+.bt-island-chip{flex:none;display:inline-flex;align-items:center;gap:5px;height:24px;margin-right:8px;padding:0 9px;border:0;border-radius:999px;background:color-mix(in srgb,var(--bt-accent) 13%,transparent);color:var(--bt-accent);font:inherit;font-size:12px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;transition:background-color .14s ease,${s(f,`scale`)}}
+.bt-island-chip:hover{background:color-mix(in srgb,var(--bt-accent) 22%,transparent)}
+.bt-island-chip:active{scale:.94}
+.bt-island-chip[data-approval]{background:color-mix(in srgb,var(--bt-star) 16%,transparent);color:var(--bt-warn)}
+.bt-island-chip[data-approval]:hover{background:color-mix(in srgb,var(--bt-star) 25%,transparent)}
+.bt-island-chip-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.bt-island[data-open] .bt-pill{border-radius:22px 22px 0 0}
+.bt-island .bt-pill:hover{background:var(--bt-hover)}
+.bt-island .bt-pill:active{transform:none}
+/* The swap area holds the goal title and the group name in one cell, so hover
+   only swaps the text and never resizes the pill. */
+.bt-pill-swap{flex:1 1 auto;min-width:0;display:grid;justify-items:start;text-align:left}
+.bt-pill-swap>*{grid-area:1/1;min-width:0;transition:opacity .18s ease,filter .18s ease}
+.bt-pill-goal{display:flex;align-items:center;gap:6px;min-width:0}
+.bt-pill-swap>.bt-pill-name{opacity:0;filter:blur(4px)}
+.bt-pill:hover .bt-pill-swap>.bt-pill-goal,.bt-pill:focus-visible .bt-pill-swap>.bt-pill-goal,.bt-pill[aria-expanded=true] .bt-pill-swap>.bt-pill-goal{opacity:0;filter:blur(4px)}
+.bt-pill:hover .bt-pill-swap>.bt-pill-name,.bt-pill:focus-visible .bt-pill-swap>.bt-pill-name,.bt-pill[aria-expanded=true] .bt-pill-swap>.bt-pill-name{opacity:1;filter:none}
+.bt-pill-ico{flex:none;display:inline-flex;width:14px;height:14px;color:var(--bt-accent)}
+.bt-pill-ico svg{width:14px;height:14px}
+.bt-pill-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.bt-pill-count{flex:none;font-size:12px;line-height:16px;color:var(--bt-ink-2);font-variant-numeric:tabular-nums}
+.bt-goal-pod{display:flex;flex-direction:column;min-width:0}
+.bt-goal-pod::before{content:"";flex:none;height:.5px;margin:0 12px;background:var(--bt-line)}
+.bt-goal-bar{display:flex;align-items:center;gap:8px;height:30px;padding:0 14px;border:0;background:none;color:var(--bt-ink-2);font:inherit;font-size:12px;line-height:16px;cursor:pointer;text-align:left;transition:background-color .12s ease}
+.bt-goal-bar:hover{background:var(--bt-hover)}
+.bt-goal-bar:focus-visible,.bt-apv-bar:focus-visible{outline:2px solid var(--bt-accent);outline-offset:-2px}
+.bt-apv-bar{display:flex;align-items:center;gap:8px;height:30px;padding:0 14px;border:0;background:color-mix(in srgb,var(--bt-star) 7%,transparent);color:var(--bt-warn);font:inherit;font-size:12px;line-height:16px;font-weight:500;cursor:pointer;text-align:left;transition:background-color .12s ease}
+.bt-apv-bar:hover{background:color-mix(in srgb,var(--bt-star) 13%,transparent)}
+.bt-apv-dot{flex:none;width:8px;height:8px;border-radius:50%;corner-shape:round;background:var(--bt-star)}
+.bt-apv-label{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-apv-count{flex:none;min-width:16px;height:16px;padding:0 5px;border-radius:999px;background:color-mix(in srgb,var(--bt-star) 18%,transparent);font-size:11px;line-height:16px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.bt-apv-bar[aria-expanded=true] .bt-goal-chev svg{transform:rotate(180deg)}
+.bt-apv-panel{display:flex;flex-direction:column;gap:8px;padding:8px 10px 10px;max-height:min(62vh,520px);overflow-y:auto;overflow-x:hidden;border-radius:0 0 18px 18px;animation:bt-veil-in .22s ease-out backwards}
+.bt-island-sep{flex:none;height:.5px;margin:0 12px;background:var(--bt-line)}
+.bt-island:not([data-open]) .bt-goal-pod>*:last-child{border-radius:0 0 20px 20px}
+.bt-island[data-open] .bt-goal-pod>*:last-child{border-radius:0 0 18px 18px}
+.bt-goal-dot{flex:none;width:8px;height:8px;border-radius:50%;corner-shape:round;background:var(--bt-green)}
+.bt-island[data-goal=drafting] .bt-goal-dot{background:var(--bt-accent)}
+.bt-island[data-goal=paused] .bt-goal-dot,.bt-island[data-idle] .bt-goal-dot{background:var(--bt-star)}
+.bt-island[data-goal=stopped] .bt-goal-dot{background:var(--bt-ink-3)}
+.bt-goal-check{flex:none;display:inline-flex;width:14px;height:14px;color:var(--bt-green)}
+.bt-goal-check svg{width:14px;height:14px}
+.bt-goal-label{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The track shrinks so 20 stages still fit the bar: each segment is 14px and
+   gives up to 3px, the current one 20px. */
+.bt-goal-segs{display:inline-flex;align-items:center;gap:3px;flex:0 1 auto;min-width:0}
+.bt-goal-segs i{display:block;flex:0 1 auto;width:14px;min-width:3px;height:4px;border-radius:999px;background:var(--bt-line-2);transition:${s(p,`width`)},background-color .12s ease}
+.bt-goal-segs i[data-seg=done]{background:var(--bt-green)}
+.bt-goal-segs i[data-seg=current]{width:20px;background:var(--bt-accent)}
+.bt-goal-segs i[data-seg=checking]{width:20px;background:color-mix(in srgb,var(--bt-accent) 60%,transparent)}
+.bt-goal-segs i[data-seg=paused]{width:20px;background:var(--bt-star)}
+.bt-goal-faces{display:inline-flex;align-items:center;flex:none;margin-left:auto}
+.bt-goal-face{display:inline-flex;flex:none;border-radius:50%;background:var(--bt-main);box-shadow:0 0 0 2px var(--bt-main)}
+.bt-goal-face+.bt-goal-face{margin-left:-6px}
+.bt-goal-more{font-size:11px;line-height:16px;color:var(--bt-ink-3);margin-left:3px}
+.bt-goal-chev{flex:none;display:inline-flex;color:var(--bt-ink-3)}
+.bt-goal-chev svg{width:14px;height:14px;transition:${s(p,`transform`)}}
+.bt-goal-bar[aria-expanded=true] .bt-goal-chev svg{transform:rotate(180deg)}
+/* The bar's extras hand off to the open panel and give their room to the label. */
+.bt-goal-bar[aria-expanded=true] .bt-goal-segs,.bt-goal-bar[aria-expanded=true] .bt-goal-faces,.bt-apv-bar[aria-expanded=true] .bt-goal-faces{display:none}
+.bt-goal-bar[aria-expanded=true] .bt-goal-chev,.bt-apv-bar[aria-expanded=true] .bt-goal-chev{margin-left:auto}
+.bt-goal-panel{display:flex;flex-direction:column;max-height:min(62vh,520px);overflow:hidden;border-radius:0 0 18px 18px;animation:bt-veil-in .22s ease-out backwards}
+.bt-goal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+/* The stepper: one shrinking node per stage on a hairline. */
+.bt-goal-steps{display:flex;align-items:center;gap:6px;padding:10px 14px 0}
+.bt-goal-step{position:relative;flex:0 1 20px;min-width:8px;height:20px;display:flex;align-items:center;justify-content:center;border:0;background:none;cursor:pointer;padding:0}
+.bt-goal-step::before{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:1px;background:var(--bt-line-2)}
+.bt-goal-step:first-child::before{left:50%}
+.bt-goal-step:last-child::before{right:50%}
+.bt-goal-node{position:relative;z-index:1;box-sizing:border-box;width:min(20px,100%);aspect-ratio:1;border-radius:50%;corner-shape:round;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--bt-main);border:1.5px solid var(--bt-line-2);color:var(--bt-ink-3);font-size:10px;line-height:1;font-variant-numeric:tabular-nums}
+.bt-goal-node>svg{flex:none;width:min(12px,70%);height:auto}
+.bt-goal-step[data-step=passed]>.bt-goal-node{background:var(--bt-green);border-color:var(--bt-green);color:var(--bt-main)}
+.bt-goal-step[data-step=current]>.bt-goal-node{border-color:var(--bt-accent);color:var(--bt-accent);font-weight:600}
+.bt-goal-step[data-step=waiting]>.bt-goal-node{border-color:var(--bt-star);color:var(--bt-star);font-weight:600}
+.bt-goal-step[data-sel]:not([aria-current])>.bt-goal-node{box-shadow:0 0 0 1.5px var(--bt-ink)}
+.bt-goal-step.bt-goal-mini .bt-goal-node{font-size:0}
+.bt-goal-step.bt-goal-mini .bt-goal-node>svg{display:none}
+/* The selected stage below the stepper. */
+.bt-goal-bstage{display:flex;flex-direction:column;padding:4px 14px 14px;font-size:13px;line-height:18px;animation:bt-veil-in .22s ease-out backwards}
+.bt-goal-bline{display:flex;align-items:baseline;gap:8px}
+.bt-goal-btitle{flex:1 1 auto;font-weight:600}
+.bt-goal-back{flex:none;border:0;background:none;padding:0;font:inherit;font-size:12px;line-height:16px;color:var(--bt-accent);cursor:pointer}
+.bt-goal-btext{overflow-wrap:anywhere}
+.bt-goal-line{margin-top:2px;min-width:0;font-size:12px;line-height:18px;color:var(--bt-ink-2);overflow-wrap:anywhere}
+.bt-goal-sec{display:flex;flex-direction:column;gap:4px;min-width:0}
+.bt-goal-sub{flex:none;font-size:12px;line-height:16px;font-weight:600;color:var(--bt-ink-2)}
+.bt-goal-rw{margin-top:8px;border-radius:8px;padding:6px 10px;background:color-mix(in srgb,var(--bt-star) 10%,transparent);font-size:12px;line-height:18px;color:var(--bt-ink);overflow-wrap:anywhere}
+.bt-goal-text{overflow-wrap:anywhere}
+.bt-goal-rules{margin:0;padding-left:18px}
+.bt-goal-evi{margin-top:8px;font-size:12px;line-height:18px;color:var(--bt-ink-2);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bt-goal-tasks{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.bt-goal-task{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.bt-goal-task[data-task=pending]{opacity:.55}
+.bt-goal-tav{position:relative;flex:none;display:inline-flex;margin-top:1px}
+.bt-goal-tdone{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;corner-shape:round;background:var(--bt-green);color:var(--bt-main);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px var(--bt-main)}
+.bt-goal-tdone svg{width:9px;height:9px}
+.bt-goal-ttext{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.bt-goal-tname{font-weight:500}
+.bt-goal-ckbody{display:flex;flex-direction:column;gap:10px;padding:0 14px 10px;font-size:13px;line-height:18px;text-align:left}
+/* The bottom row: disclosure on the left, controls on the right. */
+.bt-goal-foot{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;min-height:40px;flex:none;padding:6px 8px 6px 14px;box-sizing:border-box;border-top:.5px solid var(--bt-line)}
+.bt-goal-checks{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:4px 6px;margin-left:-6px;border-radius:6px;font:inherit;font-size:12px;line-height:16px;color:var(--bt-ink-2);cursor:pointer}
+.bt-goal-checks:hover{background:var(--bt-hover)}
+.bt-goal-mchev{display:inline-flex;width:14px;height:14px;color:var(--bt-ink-3)}
+.bt-goal-mchev svg{width:14px;height:14px;transition:${s(p,`transform`)}}
+.bt-goal-checks[aria-expanded=true] .bt-goal-mchev svg{transform:rotate(180deg)}
+.bt-goal-facts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;flex:0 1 auto;margin-left:auto}
+.bt-goal-danger{color:var(--bt-danger)}
+.bt-goal-danger[data-armed]{background:color-mix(in srgb,var(--bt-danger) 10%,transparent)}
+.bt-goal-compose{display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.bt-goal-clabel{font-size:12px;line-height:16px;font-weight:600;color:var(--bt-ink-2)}
+.bt-goal-input{min-height:52px;max-height:124px;resize:none;font-size:13px}
+.bt-goal-chint{font-size:12px;line-height:16px;color:var(--bt-ink-3)}
+.bt-goal-cbtns{display:flex;justify-content:flex-end;gap:6px}
+.bt-event .bt-event-ico{display:inline-flex;width:14px;height:14px;color:var(--bt-accent)}
+@media (prefers-reduced-motion:reduce){.bt-island,.bt-pill-swap>*,.bt-goal-segs i,.bt-goal-chev svg{transition:none!important}.bt-goal-panel,.bt-apv-panel{animation:none}}
+`;export{b as i,S as n,h as r,x as t};
