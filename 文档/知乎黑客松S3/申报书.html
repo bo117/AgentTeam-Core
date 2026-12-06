@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>AgentTeam · 知乎黑客松 S3 参赛申报书</title>
+<style>
+  @page { size: A4; margin: 15mm 15mm 13mm 15mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif;
+    color: #14181d; font-size: 10.1pt; line-height: 1.6;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  h1, h2, h3 { margin: 0; font-weight: 700; }
+  .kicker { font-size: 8.6pt; letter-spacing: .2em; color: #64707e; }
+  .cover { padding-top: 22mm; }
+  h1 { font-size: 26pt; line-height: 1.24; margin: 9mm 0 5mm; letter-spacing: -.01em; }
+  .sub { font-size: 11pt; color: #3a4553; max-width: 166mm; text-wrap: pretty; }
+  .rule { height: 3px; background: #0b6bcb; width: 32mm; margin: 8mm 0; }
+  .meta { margin-top: 10mm; border-top: 1px solid #dfe3e8; padding-top: 3.5mm; font-size: 9pt; color: #4a5461; }
+  .meta td { padding: 1.1mm 7mm 1.1mm 0; vertical-align: top; }
+  .meta b { color: #14181d; font-weight: 600; }
+  .frame { background: #f7f9fb; border-left: 3px solid #0b6bcb; padding: 2.6mm 3.2mm; font-size: 9.2pt; color: #33404d; }
+  .pagebreak { page-break-before: always; }
+  h2 { font-size: 13.4pt; margin: 0 0 2.6mm; padding-bottom: 1.8mm; border-bottom: 1px solid #dfe3e8; page-break-after: avoid; }
+  h2 .n { color: #0b6bcb; font-variant-numeric: tabular-nums; margin-right: 2.6mm; }
+  h3 { font-size: 10.6pt; margin: 4.4mm 0 1.4mm; page-break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  ul, ol { margin: 0 0 2.4mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; page-break-inside: avoid; }
+  .lead { font-size: 10.4pt; color: #2a333d; }
+  table { width: 100%; border-collapse: collapse; margin: 1.8mm 0 3mm; font-size: 9.2pt; }
+  th, td { border: 1px solid #dfe3e8; padding: 1.6mm 2.1mm; vertical-align: top; text-align: left; }
+  th { background: #f4f6f8; font-weight: 600; color: #2a333d; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  thead { display: table-header-group; }
+  tr { page-break-inside: avoid; }
+  .small { font-size: 8.8pt; color: #55606d; }
+  .warn { border-left-color: #b45309; background: #fbf7f2; }
+  .sign { margin-top: 7mm; font-size: 9.2pt; color: #3d4753; line-height: 1.9; }
+  footer { margin-top: 5mm; border-top: 1px solid #dfe3e8; padding-top: 2mm; font-size: 8.2pt; color: #6b7480; display: flex; justify-content: space-between; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f2f4f7; padding: .2mm 1mm; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="kicker">知乎黑客松 S3 · 湾区共创季 · 参赛申报书</div>
+  <h1>AgentTeam<br>装在自己电脑上的<br>数字员工工作台</h1>
+  <div class="rule"></div>
+  <p class="sub">一个输入框派活，多个数字员工分工执行；不确定的时候先问，不猜一个做完。
+  全程在本机跑，能真的读写文件、执行命令、生成图片与视频。</p>
+
+  <table class="meta">
+    <tr><td><b>参赛赛道</b></td><td>02 社区 × 数字伙伴（AI × 陪伴与交互）</td></tr>
+    <tr><td><b>作品形态</b></td><td>Windows 桌面应用：Python 内核 + 同进程前端 + Go 辅助进程，离线可用</td></tr>
+    <tr><td><b>提交截止</b></td><td>2026-12-07 10:00（北京时间）｜初审 12.07—12.11｜决赛 12.19 深圳</td></tr>
+    <tr><td><b>团队</b></td><td>1—5 人 <span class="small">【待填：队名、成员、院校/单位】</span></td></tr>
+    <tr><td><b>代码</b></td><td>比赛期间共建的工作仓库，供团队协作与提交佐证 <span class="small">【待填：最终提交用仓库地址】</span></td></tr>
+    <tr><td><b>文档版本</b></td><td>v2 · 2026-12-06 21:40（依据仓库最新提交重写）</td></tr>
+  </table>
+
+  <div class="frame" style="margin-top:12mm">
+    <b>先说清楚三件事。</b>一，代码放在比赛期间共建的仓库里，用于团队协作与提交佐证，它不是一个对外发布的产品仓库，
+    公开状态或许可证不作为作品卖点。二，本文所有数字都由本机实跑脚本得到，与仓库里的自测脚本一一对应。
+    三，凡尚未完成的部分一律标注【待补】，不写成已完成。
+  </div>
+</section>
+
+<section class="pagebreak">
+  <h2><span class="n">01</span>为什么是这条赛道</h2>
+
+  <p class="lead">赛事三条赛道，我们选「数字伙伴」，因为这个作品的形态本身就是
+  <b>一个住在你电脑里的同事</b>：它不生产内容，它替你干活，动手之前会先问你。</p>
+
+  <table>
+    <thead><tr><th style="width:30%">赛道</th><th style="width:20%">适配度</th><th>判断依据</th></tr></thead>
+    <tbody>
+    <tr><td>01 社区 × 知识发现</td><td>可用的子能力</td><td>读热榜、检索、整理资料是工作台里的一项技能（资讯整理），不是产品核心形态。</td></tr>
+    <tr><td><b>02 社区 × 数字伙伴</b></td><td><b>主形态</b></td><td>数字员工常驻本机、主管派单、结果带审阅痕迹回传；桌面数字助手与陪伴型交互正是本赛道列出的方向。</td></tr>
+    <tr><td>03 社区 × 跨文化（出海）</td><td>有模块，不作演示主线</td><td>仓库里有社媒发布模块（Postiz 客户端），但作品演示与评分不依赖它——主题聚焦「数字伙伴」。</td></tr>
+    </tbody>
+  </table>
+
+  <h3>和「又一个套壳聊天框」的区别</h3>
+  <ul>
+    <li><b>它在本机上有手有脚。</b>读你工作区里的文件、跑命令、开应用、生成图片与视频；模型只做决策，执行发生在这台机器上。</li>
+    <li><b>它不确定的时候会停下来。</b>不是猜一个做完再道歉，而是给两三个选项加建议，等你点一下——这条是产品地基，不是附属功能。</li>
+    <li><b>它不假装验证过。</b>「跑了」和「应该没问题」在输出里分开写；测试没跑就直说没跑。</li>
+  </ul>
+
+  <h2><span class="n">02</span>真实痛点</h2>
+
+  <h3>痛点一：Agent 默认自己知道你要什么</h3>
+  <p>市面上的 Agent 把「意图理解」当成模型能力问题，猜错了就重来。闲聊无所谓，但
+  「删掉这个目录」「按这个口径重算」猜错一次，代价是重做一天。缺的不是更聪明的模型，
+  是<b>一种「停下来问」的交互形态</b>。</p>
+
+  <h3>痛点二：云端 Agent 摸不到你的电脑</h3>
+  <p>网页版助手再强，也只能在你上传的文件里工作。可办公现场的资料散在桌面、共享盘、邮件附件、
+  聊天记录里。要么上传（合规风险），要么放弃（等于没用）。</p>
+
+  <h3>痛点三：看不见过程，就不敢让它跑</h3>
+  <p>一句话触发十个工具调用、最后吐一个结果，中间发生了什么没人知道。出问题时，用户连该复现哪一步都说不清。</p>
+
+  <div class="frame">这三条不是竞品抄来的，是设计取舍：<b>不确定当一等公民、执行留在本地、每一步可审计。</b>
+  它们也正好是评分里「场景真实性」和「完成度」最容易失分的地方。</div>
+</section>
+
+<section class="pagebreak">
+  <h2><span class="n">03</span>方案与创新点</h2>
+
+  <h3>3.1 不确定性分三档，不是「问 / 不问」二选一</h3>
+  <table>
+    <thead><tr><th style="width:38%">情形</th><th>做法</th></tr></thead>
+    <tbody>
+    <tr><td>信息缺失但工具能拿到（屏幕上是什么、这个目录有什么）</td><td><b>不问，直接查。</b>把能自己查的事推给用户，是最没价值的中断。</td></tr>
+    <tr><td>不可逆、猜错没法补救（覆盖文件、发到外部、批量删）</td><td><b>问。</b>给两三个选项、标出建议项、说明代价，等一次确认。</td></tr>
+    <tr><td>只是执行方式有分歧（先做 A 还是先做 B）</td><td><b>自己选一个更省事的</b>，做完在汇报里说明选了什么。</td></tr>
+    </tbody>
+  </table>
+  <p class="small">判据只有一句：<b>做错了能不能靠猜补救。</b>可逆的事错了能改，不必打断人。</p>
+
+  <h3>3.2 双模式对话：简单的事情不要被复杂界面拖累</h3>
+  <p>同一套界面有两种输入形态：日常问答用两行紧凑输入框（带附件、权限警示、上下文占用提示），
+  干活时切到完整模式（模式切换在顶部工具栏）。这是本轮仓库更新里最实在的一处改动——
+  陪着聊天和派活干活，本来就不该长成同一个样子。</p>
+  <p>消息层面支持<b>插话、编辑重发、删除、引用</b>：说错一句不用整段重来，引用一条就能把话题拽回去。</p>
+
+  <h3>3.3 本地内核 + 同进程前端</h3>
+  <p>解压即用：Python 内核负责编排与工具执行，Go 辅助进程处理批量文件统计，前端构建产物由内核
+  同一个端口提供。界面调内核走 <code>POST /api/bot</code>，变化用 SSE 推回
+  （<code>/api/bot/feed</code>、<code>/api/bot/session</code>）。模型 Key 存本机；
+  没有 Key 时进入离线规则模式，功能退化但不假装能用。</p>
+
+  <h3>3.4 三个「不糊弄」的工程决定</h3>
+  <ul>
+    <li><b>没有这个能力就说没有。</b>缺接口时原来说「这个功能已关闭」，用户会去设置里找开关，永远找不到。
+    现在缺口一律回「这个能力没有」并说明缺什么、替代做法是什么。</li>
+    <li><b>花钱的动作先占号。</b>生成图片/视频在请求上游之前，先把「谁 + 请求号」写进本地数据库：
+    同一请求号不会产生第二笔费用；换提示词复用请求号直接拒；中途崩溃留一条「未确认」，永不自动重试。</li>
+    <li><b>缓存按「文件变没变」失效，不按时间过期。</b>按时间过期会让「刚改完立刻读」读到旧值——
+    用户点完保存再刷新，看到的是保存前的样子。</li>
+  </ul>
+</section>
+
+<section class="pagebreak">
+  <h2><span class="n">04</span>完成度：可验证的数字</h2>
+
+  <p class="lead">以下数字取自 2026-12-06 21:30 的仓库提交（团队仓库 <code>19ea88ac</code>），
+  每一项都能在仓库里找到脚本并重跑。</p>
+
+  <table>
+    <thead><tr><th style="width:36%">项目</th><th style="width:20%">数字</th><th>说明</th></tr></thead>
+    <tbody>
+    <tr><td>界面调用的接口数</td><td class="num">301</td><td>界面代码里去重统计</td></tr>
+    <tr><td>内核真实实现的接口</td><td class="num">236</td><td>可应答，或按设计明确拒绝</td></tr>
+    <tr><td>明确说明「没有」的接口</td><td class="num">65</td><td>返回原因而不是「已关闭」</td></tr>
+    <tr><td>单元测试</td><td class="num">55 passed</td><td>9 个测试文件：群工作流、侧边栏分组、发布模块、缓存、生成幂等、路径越界</td></tr>
+    <tr><td>端到端整链验证</td><td class="num">24 / 24</td><td>真建定时任务、关插件、改配置、发消息再读回</td></tr>
+    <tr><td>无头浏览器冒烟</td><td class="num">0 报错</td><td>JS 报错、控制台错误、失败请求均为 0</td></tr>
+    </tbody>
+  </table>
+
+  <h3>已经能演示的（离线也跑得动）</h3>
+  <ul>
+    <li><b>派单干活：</b>主管拆目标，分派给 6 名数字员工（信息核验、表格、文稿、代码、桌面操作等），
+    结果带审阅痕迹回传。</li>
+    <li><b>群聊协作：</b>多员工模式 + 群工作流模板，讨论结论可带回主对话作为草稿，不自动当执行授权。</li>
+    <li><b>定时任务：</b>一句话建「每天 9:00 汇总昨天的文件」，可暂停、可删除、支持批量操作。</li>
+    <li><b>技能与插件：</b>25 个技能目录可单独启停，关掉之后对话里真的不再注入。</li>
+    <li><b>生成能力：</b>方舟图片与视频生成，失败与重试都不重复计费。</li>
+    <li><b>本地记忆与会话：</b>跨对话记住约定；会话可归档、可恢复。</li>
+  </ul>
+
+  <div class="frame warn">
+    <b>还没做完、提交前要补的：</b>
+    <ul style="margin-bottom:0">
+      <li>【待补】知乎 App ID / OAuth 回调与「用知乎账号登录」的接入（当前为本地用户身份）。</li>
+      <li>【待补】热榜 / 搜索 / 直答能力接线（已规划为「资讯整理」技能，代码尚未合并）。</li>
+      <li>【待补】3 分钟 Demo 录制、提交入口项目页填写。</li>
+      <li>【待补】队名、成员、院校归属（影响校内合作奖统计口径）。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="pagebreak">
+  <h2><span class="n">05</span>和评审维度逐条对上的证据</h2>
+
+  <p>赛事没公布权重的公开说法，但初审看的是「真实场景、创新性、完成度、可落地」这四类。
+  我们把证据直接摆到对应位置，评委不用猜。</p>
+
+  <table>
+    <thead><tr><th style="width:20%">维度</th><th style="width:40%">我们的做法</th><th>可查证据</th></tr></thead>
+    <tbody>
+    <tr><td>真实场景</td><td>办公现场：桌面文件、邮件附件、聊天记录里的资料，本机处理不出门</td>
+    <td>派单/定时任务/技能三类真实用法，Demo 里全部是日常活</td></tr>
+    <tr><td>创新性</td><td>把「不确定」做成交互：三档判定 + 选项卡片，不是许愿式追问</td>
+    <td>3.1 的三档表；询问只在不可逆处触发</td></tr>
+    <tr><td>完成度</td><td>可运行、可自测、缺口如实说明</td>
+    <td>301 接口 / 236 实现 / 55 测试 / 整链 24 项 / 冒烟 0 报错</td></tr>
+    <tr><td>可落地</td><td>本地安装包、离线可用、模型 Key 自填；不依赖我方服务器</td>
+    <td>断网也能启动；无 Key 进离线规则模式</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">06</span>与知乎社区能力的结合</h2>
+  <p>价值不在「接了一个 API」，而在<b>数字伙伴知道该去哪儿找东西</b>。接入是三段式：</p>
+  <table>
+    <thead><tr><th style="width:22%">接入</th><th style="width:28%">用在哪儿</th><th>用户看到的样子</th></tr></thead>
+    <tbody>
+    <tr><td>OAuth 登录</td><td>身份与内容归属</td><td>「用知乎账号登录」，读热榜、发想法都以本人身份进行，可随时解绑</td></tr>
+    <tr><td>热榜 / 搜索</td><td>资讯整理技能</td><td>问「今天值得读的三条」→ 拉热榜与高赞回答 → 给带出处的摘要</td></tr>
+    <tr><td>直答 Agent</td><td>知识发现子流程</td><td>需要社区知识的问题转给直答，把结论带回工作流并标来源</td></tr>
+    </tbody>
+  </table>
+
+  <h3>刘看山怎么用（选做，不喧宾夺主）</h3>
+  <p>不换主界面皮。只出现在两处：任务完成后的状态插画、「今天没什么事」的空状态。IP 是陪伴感的一部分，不是装饰贴纸。</p>
+
+  <h3>3 分钟 Demo 分镜</h3>
+  <ol>
+    <li><b>0:00—0:30</b> 双击启动。两行输入框说一句「把桌面上的报价单汇总成表，缺的列标出来」。</li>
+    <li><b>0:30—1:20</b> 主管拆单、分派；两个员工并行干活，每一步工具调用说人话可见。</li>
+    <li><b>1:20—1:50</b> 遇到不确定：卡片问「金额含税还是不含税」，两个选项 + 建议。</li>
+    <li><b>1:50—2:20</b> 说错一句，用「编辑重发」改掉；再引用一条消息把话题拽回来。</li>
+    <li><b>2:20—2:50</b> 生成一张配图，顺带展示失败重试不重复计费。</li>
+    <li><b>2:50—3:00</b> 收尾汇报：做了什么、哪步等人确认、来源文件在哪个目录。</li>
+  </ol>
+</section>
+
+<section class="pagebreak">
+  <h2><span class="n">07</span>提交前的时间表与风险</h2>
+
+  <table>
+    <thead><tr><th style="width:20%">时间</th><th style="width:36%">动作</th><th>谁来做</th></tr></thead>
+    <tbody>
+    <tr><td>12.06 23:30</td><td>冻结代码；跑一遍全部自测，把结果写进提交说明</td><td>开发</td></tr>
+    <tr><td>12.07 02:00</td><td>补知乎 OAuth / 热榜接线，能接多少接多少，接不完如实写</td><td>开发</td></tr>
+    <tr><td>12.07 05:00</td><td>按分镜录 3 分钟 Demo，一次成型不重录</td><td>开发</td></tr>
+    <tr><td>12.07 08:00</td><td>提交入口填项目页：赛道、简介、截图、仓库、视频、本计划书</td><td><span class="small">【待填：队长账号】</span></td></tr>
+    <tr><td><b>12.07 10:00</b></td><td><b>提交关闭。</b>之后只能改项目信息，不能补材料</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h3>三个已知风险与处理</h3>
+  <ul>
+    <li><b>仓库是比赛期共建的。</b>处理：提交说明里写清仓库用途（团队协作与佐证）、提交范围与公开时间，
+    核心功能与创新由团队独立完成，保留开发日志、自测脚本与交互记录作为过程材料。</li>
+    <li><b>知乎能力没接完。</b>处理：Demo 只演示真正跑通的路径；未接线部分写「未接入」，不用「即将支持」占位。</li>
+    <li><b>本地部署的演示风险。</b>处理：同一台机器录制；提前 12 小时冻结代码，不再改依赖版本。</li>
+  </ul>
+
+  <h2><span class="n">08</span>这份作品想证明的一件事</h2>
+  <p class="lead">AI 的能力已经过剩，缺的是<b>「它不知道的时候怎么办」的工程答案</b>。</p>
+  <p>把不确定当一等公民，把执行留在用户自己的机器上，把「我没验证」和「我验证过」分开说——
+  这三件事做扎实，一个桌面助手才敢被交出去干活，而不是只能拿来演示。</p>
+  <p>如果只让评委记住一句，我们希望是：<b>它不确定的时候会停下来问你，而不是猜一个做完再道歉。</b></p>
+
+  <div class="sign">
+    申报人 / 团队：<span class="small">【待填】</span><br>
+    联系方式：bg20132513@qq.com<br>
+    日期：2026-12-06
+  </div>
+</section>
+
+<footer>
+  <span>知乎黑客松 S3 · 湾区共创季 · 赛道 02 数字伙伴</span>
+  <span>AgentTeam · 依据 19ea88ac 重写 · 2026-12-06</span>
+</footer>
+
+</body>
+</html>
